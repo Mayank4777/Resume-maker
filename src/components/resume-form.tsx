@@ -141,7 +141,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                   <Card key={field.id} className="bg-secondary/20">
                     <CardHeader className="flex flex-row items-center justify-between py-4">
                       <CardTitle className="text-base font-medium">Experience {index + 1}</CardTitle>
-                      <Button variant="ghost" size="icon" onClick={() => removeExperience(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeExperience(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -154,7 +154,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                     </CardContent>
                   </Card>
                 ))}
-                <Button variant="outline" onClick={() => appendExperience({ id: crypto.randomUUID(), company: '', role: '', startDate: '', endDate: '', description: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Experience</Button>
+                <Button type="button" variant="outline" onClick={() => appendExperience({ id: crypto.randomUUID(), company: '', role: '', startDate: '', endDate: '', description: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Experience</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -167,7 +167,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                   <Card key={field.id} className="bg-secondary/20">
                      <CardHeader className="flex flex-row items-center justify-between py-4">
                       <CardTitle className="text-base font-medium">Education {index + 1}</CardTitle>
-                      <Button variant="ghost" size="icon" onClick={() => removeEducation(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeEducation(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </CardHeader>
                     <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div><Label>Institution</Label><Input {...register(`education.${index}.institution`)} /></div>
@@ -178,7 +178,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                     </CardContent>
                   </Card>
                 ))}
-                <Button variant="outline" onClick={() => appendEducation({ id: crypto.randomUUID(), institution: '', degree: '', startDate: '', endDate: '', gpa: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Education</Button>
+                <Button type="button" variant="outline" onClick={() => appendEducation({ id: crypto.randomUUID(), institution: '', degree: '', startDate: '', endDate: '', gpa: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Education</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -191,11 +191,11 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                     {skillFields.map((field, index) => (
                       <div key={field.id} className="flex items-center gap-2">
                         <Input {...register(`skills.${index}.value` as const)} />
-                        <Button variant="ghost" size="icon" onClick={() => removeSkill(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => removeSkill(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </div>
                     ))}
                   </div>
-                <Button variant="outline" onClick={() => appendSkill({ id: crypto.randomUUID(), value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Skill</Button>
+                <Button type="button" variant="outline" onClick={() => appendSkill({ id: crypto.randomUUID(), value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Skill</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -208,7 +208,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                   <Card key={field.id} className="bg-secondary/20">
                      <CardHeader className="flex flex-row items-center justify-between py-4">
                       <CardTitle className="text-base font-medium">Project {index + 1}</CardTitle>
-                      <Button variant="ghost" size="icon" onClick={() => removeProject(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeProject(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -219,7 +219,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                     </CardContent>
                   </Card>
                 ))}
-                <Button variant="outline" onClick={() => appendProject({ id: crypto.randomUUID(), name: '', description: '', url: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Project</Button>
+                <Button type="button" variant="outline" onClick={() => appendProject({ id: crypto.randomUUID(), name: '', description: '', url: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Project</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
