@@ -12,7 +12,7 @@ interface TemplateProps {
 }
 
 export default function ModernTemplate({ data, onUpdate, isPreview }: TemplateProps) {
-  const { personalInfo, experience, education, skills, projects, achievements } = data;
+  const { personalInfo, experience, education, skills, projects, achievements, customSections } = data;
   
   const getSkillValue = (skill: any): string => {
     if (typeof skill === 'string') return skill;
@@ -171,6 +171,24 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
               ))}
             </ul>
           </section>
+        )}
+        
+        {customSections && customSections.length > 0 && (
+          <>
+            {customSections.map((section, index) => (
+              <section key={section.id} className="mb-2">
+                <h2 className="font-headline text-sm font-bold border-b-2 border-gray-200 pb-0.5 mb-1 text-gray-700">
+                  <EditableField value={section.title || 'Custom Title'} onSave={(v) => handleUpdate(`customSections.${index}.title`, v)} isPreview={isPreview}/>
+                </h2>
+                <EditableList
+                  value={section.content}
+                  onSave={(v) => handleUpdate(`customSections.${index}.content`, v)}
+                  isPreview={isPreview}
+                  className="list-disc pl-3.5 text-gray-700 space-y-0.5"
+                />
+              </section>
+            ))}
+          </>
         )}
 
         {validSkills.length > 0 && (

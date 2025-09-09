@@ -12,7 +12,7 @@ interface TemplateProps {
 }
 
 export default function CreativeTemplate({ data, onUpdate, isPreview }: TemplateProps) {
-  const { personalInfo, experience, education, skills, projects, achievements } = data;
+  const { personalInfo, experience, education, skills, projects, achievements, customSections } = data;
 
   const getSkillValue = (skill: any): string => {
     if (typeof skill === 'string') return skill;
@@ -149,7 +149,7 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
         )}
         
         {validAchievements.length > 0 && (
-          <section>
+          <section className="mb-2">
             <h2 className="font-headline text-sm font-bold uppercase tracking-widest text-primary mb-1">Achievements</h2>
             <ul className="list-disc pl-3 text-gray-700 space-y-0.5">
               {validAchievements.map((achievement, index) => (
@@ -160,6 +160,25 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
             </ul>
           </section>
         )}
+        
+        {customSections && customSections.length > 0 && (
+          <>
+            {customSections.map((section, index) => (
+              <section key={section.id} className="mb-2">
+                <h2 className="font-headline text-sm font-bold uppercase tracking-widest text-primary mb-1">
+                  <EditableField value={section.title || 'Custom Title'} onSave={(v) => handleUpdate(`customSections.${index}.title`, v)} isPreview={isPreview}/>
+                </h2>
+                <EditableList
+                  value={section.content}
+                  onSave={(v) => handleUpdate(`customSections.${index}.content`, v)}
+                  isPreview={isPreview}
+                  className="list-disc pl-3 text-gray-700 space-y-0.5"
+                />
+              </section>
+            ))}
+          </>
+        )}
+
       </main>
     </div>
   );

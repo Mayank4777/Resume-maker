@@ -46,6 +46,7 @@ export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
       skills: validSkills,
       projects: resumeData.projects,
       achievements: validAchievements,
+      customSections: resumeData.customSections,
     });
     
     if (result.summary) {

@@ -67,4 +67,5 @@ export const initialResumeData: ResumeData = {
     { id: 'achieve1', value: 'Employee of the Month, Tech Solutions Inc. - August 2021' },
     { id: 'achieve2', value: 'First Place, University Hackathon 2017' },
   ],
+  customSections: [],
 };

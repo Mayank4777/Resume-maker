@@ -14,7 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Upload, Trophy } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Upload, Trophy, Star } from 'lucide-react';
 import AiEnhanceButton from '@/components/ai-enhance-button';
 import { useToast } from '@/hooks/use-toast';
 
@@ -57,6 +57,11 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     append: appendAchievement,
     remove: removeAchievement,
   } = useFieldArray({ control, name: 'achievements' });
+  const {
+    fields: customSectionFields,
+    append: appendCustomSection,
+    remove: removeCustomSection,
+  } = useFieldArray({ control, name: 'customSections' });
 
 
   useEffect(() => {
@@ -218,6 +223,28 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
               </div>
             </AccordionContent>
           </AccordionItem>
+
+          <AccordionItem value="item-7">
+            <AccordionTrigger className="font-headline text-lg text-primary flex items-center gap-2"><Star className="h-5 w-5"/> Custom Sections</AccordionTrigger>
+            <AccordionContent>
+               <div className="space-y-4 p-1">
+                {customSectionFields.map((field, index) => (
+                  <Card key={field.id} className="bg-secondary/20">
+                     <CardHeader className="flex flex-row items-center justify-between py-4">
+                      <CardTitle className="text-base font-medium">Custom Section {index + 1}</CardTitle>
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeCustomSection(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div><Label>Title</Label><Input {...register(`customSections.${index}.title`)} placeholder="e.g., Certifications"/></div>
+                      <div className="relative"><Label>Content</Label><Textarea {...register(`customSections.${index}.content`)} rows={5} className="pr-12" placeholder="Enter content here. You can use bullet points (e.g., - My Point)."/><AiEnhanceButton fieldName={`customSections.${index}.content`} /></div>
+                    </CardContent>
+                  </Card>
+                ))}
+                <Button type="button" variant="outline" onClick={() => appendCustomSection({ id: crypto.randomUUID(), title: '', content: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Custom Section</Button>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
         </Accordion>
       </form>
     </FormProvider>

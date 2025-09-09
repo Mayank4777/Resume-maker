@@ -58,6 +58,13 @@ export const AchievementSchema = z.object({
 });
 export type Achievement = z.infer<typeof AchievementSchema>;
 
+export const CustomSectionSchema = z.object({
+  id: z.string(),
+  title: z.string().describe('The title of the custom section.'),
+  content: z.string().describe('The content of the custom section, can be a list.'),
+});
+export type CustomSection = z.infer<typeof CustomSectionSchema>;
+
 export const ResumeDataSchema = z.object({
   personalInfo: PersonalInfoSchema,
   education: z.array(EducationSchema),
@@ -65,6 +72,7 @@ export const ResumeDataSchema = z.object({
   skills: z.array(SkillSchema),
   projects: z.array(ProjectSchema),
   achievements: z.array(AchievementSchema),
+  customSections: z.array(CustomSectionSchema).optional(),
 });
 export type ResumeData = z.infer<typeof ResumeDataSchema>;
 
