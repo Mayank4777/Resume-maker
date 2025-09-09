@@ -6,7 +6,7 @@ interface TemplateProps {
 }
 
 export default function ClassicTemplate({ data }: TemplateProps) {
-  const { personalInfo, experience, education, skills, projects, customSections } = data;
+  const { personalInfo, experience, education, skills, projects } = data;
 
   const getSkillValue = (skill: any): string => {
     if (typeof skill === 'string') return skill;
@@ -61,7 +61,7 @@ export default function ClassicTemplate({ data }: TemplateProps) {
           )}
 
           {projects.length > 0 && (
-            <section className="mb-6">
+            <section>
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Projects</h2>
               {projects.map(proj => (
                 <div key={proj.id} className="mb-3 last:mb-0">
@@ -70,17 +70,6 @@ export default function ClassicTemplate({ data }: TemplateProps) {
                     {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">({proj.url})</a>}
                   </div>
                   <p className="text-gray-700 whitespace-pre-wrap">{proj.description}</p>
-                </div>
-              ))}
-            </section>
-          )}
-
-          {customSections.length > 0 && (
-            <section>
-              {customSections.map(section => (
-                <div key={section.id} className="mb-6 last:mb-0">
-                  <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">{section.title || 'Custom Section'}</h2>
-                  <p className="text-gray-700 whitespace-pre-wrap">{section.content}</p>
                 </div>
               ))}
             </section>

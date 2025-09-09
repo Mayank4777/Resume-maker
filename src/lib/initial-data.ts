@@ -41,7 +41,16 @@ export const initialResumeData: ResumeData = {
       gpa: '3.8',
     },
   ],
-  skills: ['JavaScript', 'TypeScript', 'React', 'Node.js', 'Express', 'PostgreSQL', 'Docker', 'AWS'],
+  skills: [
+    { id: 'skill1', value: 'JavaScript' },
+    { id: 'skill2', value: 'TypeScript' },
+    { id: 'skill3', value: 'React' },
+    { id: 'skill4', value: 'Node.js' },
+    { id: 'skill5', value: 'Express' },
+    { id: 'skill6', value: 'PostgreSQL' },
+    { id: 'skill7', value: 'Docker' },
+    { id: 'skill8', value: 'AWS' },
+  ],
   projects: [
     {
       id: 'proj1',
@@ -56,5 +65,4 @@ export const initialResumeData: ResumeData = {
       url: 'github.com/alexdoe/e-commerce',
     },
   ],
-  customSections: [],
 };

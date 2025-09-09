@@ -33,19 +33,12 @@ export interface Project {
   url: string;
 }
 
-export interface CustomSection {
-  id: string;
-  title: string;
-  content: string;
-}
-
 export interface ResumeData {
   personalInfo: PersonalInfo;
   education: Education[];
   experience: Experience[];
-  skills: string[];
+  skills: { id: string; value: string }[];
   projects: Project[];
-  customSections: CustomSection[];
 }
 
 export type Template = 'modern' | 'classic';
