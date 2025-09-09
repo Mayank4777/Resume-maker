@@ -1,7 +1,7 @@
 import type { ResumeData } from '@/lib/types';
 import { Mail, Phone, Linkedin, Globe, MapPin } from 'lucide-react';
 import Image from 'next/image';
-import { EditableField, EditableList } from '../editable-field';
+import { EditableField, EditableList, EditableImage } from '../editable-field';
 
 interface TemplateProps {
   data: ResumeData;
@@ -36,13 +36,14 @@ export default function ClassicTemplate({ data, onUpdate, isPreview }: TemplateP
       <header className="text-center mb-6 flex flex-col items-center">
         {personalInfo.photoUrl && (
           <div className="mb-4">
-            <Image 
+            <EditableImage
               src={personalInfo.photoUrl} 
               alt={personalInfo.name}
               width={100}
               height={100}
               className="rounded-full"
-              data-ai-hint="profile photo"
+              onSave={(v) => handleUpdate('personalInfo.photoUrl', v)}
+              isPreview={isPreview}
             />
           </div>
         )}

@@ -1,7 +1,8 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import React, { useState, useRef, useEffect } from 'react';
+import React, from 'react';
+import Image from 'next/image';
 
 interface EditableFieldProps {
   value: string;
@@ -75,5 +76,74 @@ export function EditableList({ value, onSave, isPreview, className }: EditableLi
     >
       {value.split('\n').map((line, i) => line.trim() ? <li key={i} className="outline-none">{line.replace(/^- /, '')}</li> : null)}
     </ul>
+  );
+}
+
+
+interface EditableImageProps {
+  src: string | null | undefined;
+  alt: string;
+  onSave: (value: string) => void;
+  isPreview?: boolean;
+  width: number;
+  height: number;
+  className?: string;
+}
+
+export function EditableImage({ src, alt, onSave, isPreview, width, height, className }: EditableImageProps) {
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  if (!src) return null;
+
+  if (!isPreview) {
+    return (
+       <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        className={className}
+        data-ai-hint="profile photo"
+      />
+    )
+  }
+  
+  const handleImageClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        onSave(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  return (
+    <div className="relative group">
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        className={cn(className, "cursor-pointer transition-opacity group-hover:opacity-75")}
+        onClick={handleImageClick}
+        data-ai-hint="profile photo"
+      />
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        className="hidden"
+        accept="image/*"
+      />
+      <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-full">
+        Click to edit
+      </div>
+    </div>
   );
 }
