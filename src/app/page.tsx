@@ -20,10 +20,6 @@ export default function Home() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const { toast } = useToast();
-
-  const handlePrint = () => {
-    window.print();
-  };
   
   const handleDownloadDoc = async () => {
     const previewElement = document.getElementById('resume-paper');
@@ -152,7 +148,6 @@ export default function Home() {
               template={selectedTemplate}
               onTemplateChange={setSelectedTemplate}
               onDownloadDoc={handleDownloadDoc}
-              onDownloadPdf={handlePrint}
               onUpdate={handlePreviewUpdate}
               isDownloading={isDownloading}
             />
