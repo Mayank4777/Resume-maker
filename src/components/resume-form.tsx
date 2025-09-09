@@ -17,6 +17,7 @@ import {
 import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Upload } from 'lucide-react';
 import AiEnhanceButton from '@/components/ai-enhance-button';
 import { useToast } from '@/hooks/use-toast';
+import ImageCropper from './image-cropper';
 
 interface ResumeFormProps {
   initialData: ResumeData;
@@ -31,6 +32,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
 
   const { toast } = useToast();
   const [openAccordionItems, setOpenAccordionItems] = useState(['item-1']);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
 
   const {
     fields: experienceFields,
@@ -65,10 +67,16 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setValue('personalInfo.photoUrl', reader.result as string);
+        setImageToCrop(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
+     e.target.value = ''; // Reset input to allow re-uploading the same file
+  };
+
+  const handleCropSave = (croppedImage: string) => {
+    setValue('personalInfo.photoUrl', croppedImage, { shouldDirty: true });
+    setImageToCrop(null);
   };
 
   return (
@@ -198,6 +206,13 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
           </AccordionItem>
         </Accordion>
       </form>
+      {imageToCrop && (
+        <ImageCropper
+          imgSrc={imageToCrop}
+          onSave={handleCropSave}
+          onCancel={() => setImageToCrop(null)}
+        />
+      )}
     </FormProvider>
   );
 }

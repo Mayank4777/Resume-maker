@@ -1,8 +1,9 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-import React, from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
+import ImageCropper from './image-cropper';
 
 interface EditableFieldProps {
   value: string;
@@ -92,6 +93,7 @@ interface EditableImageProps {
 
 export function EditableImage({ src, alt, onSave, isPreview, width, height, className }: EditableImageProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
 
   if (!src) return null;
 
@@ -117,33 +119,47 @@ export function EditableImage({ src, alt, onSave, isPreview, width, height, clas
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        onSave(reader.result as string);
+        setImageToCrop(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
 
+  const handleCropSave = (croppedImage: string) => {
+    onSave(croppedImage);
+    setImageToCrop(null);
+  };
+
   return (
-    <div className="relative group">
-      <Image
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        className={cn(className, "cursor-pointer transition-opacity group-hover:opacity-75")}
-        onClick={handleImageClick}
-        data-ai-hint="profile photo"
-      />
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleFileChange}
-        className="hidden"
-        accept="image/*"
-      />
-      <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-full">
-        Click to edit
+    <>
+      <div className="relative group">
+        <Image
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          className={cn(className, "cursor-pointer transition-opacity group-hover:opacity-75")}
+          onClick={handleImageClick}
+          data-ai-hint="profile photo"
+        />
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          className="hidden"
+          accept="image/*"
+        />
+        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none rounded-full">
+          Click to edit
+        </div>
       </div>
-    </div>
+       {imageToCrop && (
+        <ImageCropper
+          imgSrc={imageToCrop}
+          onSave={handleCropSave}
+          onCancel={() => setImageToCrop(null)}
+        />
+      )}
+    </>
   );
 }

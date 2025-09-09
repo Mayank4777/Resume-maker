@@ -83,6 +83,8 @@
   }
 }
 
+@import 'react-image-crop/dist/ReactCrop.css';
+
 @media print {
   body * {
     visibility: hidden;
