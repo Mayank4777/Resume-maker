@@ -7,6 +7,7 @@ export interface PersonalInfo {
   website: string;
   summary: string;
   photoUrl?: string | null;
+  role?: string;
 }
 
 export interface Education {
@@ -43,3 +44,8 @@ export interface ResumeData {
 }
 
 export type Template = 'modern' | 'classic' | 'creative';
+
+export interface EditableContent {
+  path: string;
+  value: string;
+}

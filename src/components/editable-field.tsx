@@ -4,16 +4,21 @@ import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
 import Image from 'next/image';
 import ImageCropper from './image-cropper';
+import { Button } from './ui/button';
+import { Wand2 } from 'lucide-react';
 
 interface EditableFieldProps {
   value: string;
   onSave: (value: string) => void;
+  onAiEdit?: () => void;
   isPreview?: boolean;
   className?: string;
   isTextarea?: boolean;
 }
 
-export function EditableField({ value, onSave, isPreview, className, isTextarea }: EditableFieldProps) {
+export function EditableField({ value, onSave, onAiEdit, isPreview, className, isTextarea }: EditableFieldProps) {
+  const [isHovering, setIsHovering] = useState(false);
+  
   if (!isPreview) {
     return <span className={className}>{value}</span>;
   }
@@ -28,18 +33,34 @@ export function EditableField({ value, onSave, isPreview, className, isTextarea 
   const Tag = isTextarea ? 'div' : 'span';
 
   return (
-    <Tag
-      contentEditable={true}
-      suppressContentEditableWarning={true}
-      onBlur={handleBlur}
-      className={cn(
-        "outline-none focus:bg-primary/10 focus:shadow-inner rounded-sm px-1 -mx-1",
-        className
-      )}
-      style={{ whiteSpace: isTextarea ? 'pre-wrap' : 'normal' }}
+    <div 
+      className="relative"
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
     >
-      {value}
-    </Tag>
+      <Tag
+        contentEditable={true}
+        suppressContentEditableWarning={true}
+        onBlur={handleBlur}
+        className={cn(
+          "outline-none focus:bg-primary/10 focus:shadow-inner rounded-sm px-1 -mx-1 focus-ring",
+          className
+        )}
+        style={{ whiteSpace: isTextarea ? 'pre-wrap' : 'normal' }}
+      >
+        {value}
+      </Tag>
+       {isHovering && onAiEdit && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="absolute -top-2 -right-2 h-7 w-7 rounded-full bg-primary/80 text-primary-foreground hover:bg-primary"
+          onClick={onAiEdit}
+        >
+          <Wand2 className="h-4 w-4" />
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -47,11 +68,14 @@ export function EditableField({ value, onSave, isPreview, className, isTextarea 
 interface EditableListProps {
   value: string; // The string with newline-separated items
   onSave: (value: string) => void;
+  onAiEdit?: () => void;
   isPreview?: boolean;
   className?: string;
 }
 
-export function EditableList({ value, onSave, isPreview, className }: EditableListProps) {
+export function EditableList({ value, onSave, onAiEdit, isPreview, className }: EditableListProps) {
+    const [isHovering, setIsHovering] = useState(false);
+
   if (!isPreview) {
     return (
       <ul className={className}>
@@ -69,14 +93,30 @@ export function EditableList({ value, onSave, isPreview, className }: EditableLi
   };
 
   return (
-    <ul
-      contentEditable={true}
-      suppressContentEditableWarning={true}
-      onBlur={handleBlur}
-      className={cn("outline-none focus:bg-primary/10 focus:shadow-inner rounded-sm p-1 -m-1", className)}
+     <div 
+      className="relative"
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
     >
-      {value.split('\n').map((line, i) => line.trim() ? <li key={i} className="outline-none">{line.replace(/^- /, '')}</li> : null)}
-    </ul>
+      <ul
+        contentEditable={true}
+        suppressContentEditableWarning={true}
+        onBlur={handleBlur}
+        className={cn("outline-none focus:bg-primary/10 focus:shadow-inner rounded-sm p-1 -m-1 focus-ring", className)}
+      >
+        {value.split('\n').map((line, i) => line.trim() ? <li key={i} className="outline-none">{line.replace(/^- /, '')}</li> : null)}
+      </ul>
+      {isHovering && onAiEdit && (
+        <Button
+          size="icon"
+          variant="ghost"
+          className="absolute -top-2 -right-2 h-7 w-7 rounded-full bg-primary/80 text-primary-foreground hover:bg-primary"
+          onClick={onAiEdit}
+        >
+          <Wand2 className="h-4 w-4" />
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -138,7 +178,7 @@ export function EditableImage({ src, alt, onSave, isPreview, width, height, clas
           alt={alt}
           width={width}
           height={height}
-          className={cn(className, "cursor-pointer transition-opacity group-hover:opacity-75")}
+          className={cn(className, "cursor-pointer transition-opacity group-hover:opacity-75 focus-ring")}
           onClick={handleImageClick}
           data-ai-hint="profile photo"
         />

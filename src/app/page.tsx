@@ -30,6 +30,10 @@ export default function Home() {
 
     setIsDownloading(true);
     try {
+      // Temporarily remove focus rings for cleaner output
+      const focusedElements = previewElement.querySelectorAll('.focus-ring');
+      focusedElements.forEach(el => el.classList.remove('focus-ring'));
+
       const result = await generateDocx(previewElement.innerHTML);
       
       if (result.success && result.data) {
@@ -66,6 +70,11 @@ export default function Home() {
     if (!input) return;
 
     setIsDownloading(true);
+
+    // Temporarily remove focus rings for cleaner output
+    const focusedElements = input.querySelectorAll('.focus-ring');
+    focusedElements.forEach(el => el.classList.remove('focus-ring'));
+    
     try {
       const canvas = await html2canvas(input, {
         scale: 2, // Higher scale for better quality

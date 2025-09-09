@@ -1,3 +1,5 @@
+'use client';
+
 import type { ResumeData } from '@/lib/types';
 import { Mail, Phone, Linkedin, Globe, MapPin } from 'lucide-react';
 import Image from 'next/image';
@@ -6,10 +8,11 @@ import { EditableField, EditableList, EditableImage } from '../editable-field';
 interface TemplateProps {
   data: ResumeData;
   onUpdate: (data: ResumeData) => void;
+  onContentSelect: (path: string, value: string) => void;
   isPreview?: boolean;
 }
 
-export default function ModernTemplate({ data, onUpdate, isPreview }: TemplateProps) {
+export default function ModernTemplate({ data, onUpdate, onContentSelect, isPreview }: TemplateProps) {
   const { personalInfo, experience, education, skills, projects } = data;
   
   const getSkillValue = (skill: any): string => {
@@ -25,7 +28,12 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
     const newData = JSON.parse(JSON.stringify(data));
     let current = newData;
     for (let i = 0; i < keys.length - 1; i++) {
-      current = current[keys[i]];
+       // Handle array indices
+      if (Array.isArray(current) && !isNaN(parseInt(keys[i], 10))) {
+        current = current[parseInt(keys[i], 10)];
+      } else {
+        current = current[keys[i]];
+      }
     }
     current[keys[keys.length - 1]] = value;
     onUpdate(newData);
@@ -73,6 +81,7 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
                 onSave={(v) => handleUpdate('personalInfo.summary', v)}
                 isPreview={isPreview}
                 isTextarea={true}
+                onAiEdit={() => onContentSelect('personalInfo.summary', personalInfo.summary)}
               />
             </div>
           </section>
@@ -99,6 +108,7 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
                     onSave={(v) => handleUpdate(`experience.${index}.description`, v)}
                     isPreview={isPreview}
                     className="text-gray-700 whitespace-pre-wrap text-sm"
+                    onAiEdit={() => onContentSelect(`experience.${index}.description`, exp.description)}
                   />
               </div>
             ))}
@@ -119,7 +129,7 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
                     </div>
                 </div>
                 <div className="text-sm font-medium text-gray-600">
-                  <EditableField value={edu.degree || 'Degree'} onSave={(v) => handleUpdate(`education.${index}.degree`, v)} isPreview={isPreview}/> {edu.gpa && `(GPA: ${edu.gpa})`}
+                  <EditableField value={edu.degree || 'Degree'} onSave={(v) => handleUpdate(`education.${index}.degree`, v)} isPreview={isPreview}/> {edu.gpa && `(GPA: <EditableField value={edu.gpa} onSave={(v) => handleUpdate('education.${index}.gpa', v)} isPreview={isPreview}/>)`}
                 </div>
               </div>
             ))}
@@ -138,7 +148,7 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
                    {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                 </div>
                  <div className="text-gray-700 whitespace-pre-wrap text-sm">
-                  <EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/>
+                  <EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true} onAiEdit={() => onContentSelect(`projects.${index}.description`, proj.description)}/>
                 </div>
               </div>
             ))}

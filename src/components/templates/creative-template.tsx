@@ -1,3 +1,5 @@
+'use client';
+
 import type { ResumeData } from '@/lib/types';
 import { Mail, Phone, Linkedin, Globe, MapPin } from 'lucide-react';
 import Image from 'next/image';
@@ -6,10 +8,11 @@ import { EditableField, EditableList, EditableImage } from '../editable-field';
 interface TemplateProps {
   data: ResumeData;
   onUpdate: (data: ResumeData) => void;
+  onContentSelect: (path: string, value: string) => void;
   isPreview?: boolean;
 }
 
-export default function CreativeTemplate({ data, onUpdate, isPreview }: TemplateProps) {
+export default function CreativeTemplate({ data, onUpdate, onContentSelect, isPreview }: TemplateProps) {
   const { personalInfo, experience, education, skills, projects } = data;
 
   const getSkillValue = (skill: any): string => {
@@ -25,7 +28,12 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
     const newData = JSON.parse(JSON.stringify(data));
     let current = newData;
     for (let i = 0; i < keys.length - 1; i++) {
-      current = current[keys[i]];
+      // Handle array indices
+      if (Array.isArray(current) && !isNaN(parseInt(keys[i], 10))) {
+        current = current[parseInt(keys[i], 10)];
+      } else {
+        current = current[keys[i]];
+      }
     }
     current[keys[keys.length - 1]] = value;
     onUpdate(newData);
@@ -87,13 +95,13 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
       <main className="col-span-2 py-6">
         <header className="mb-8">
           <h1 className="font-headline text-4xl font-bold tracking-tight text-gray-800"><EditableField value={personalInfo.name || 'Your Name'} onSave={(v) => handleUpdate('personalInfo.name', v)} isPreview={isPreview}/></h1>
-          <p className="font-headline text-lg text-primary mt-1">Frontend Developer</p>
+          <p className="font-headline text-lg text-primary mt-1"><EditableField value={personalInfo.role || 'Role'} onSave={(v) => handleUpdate('personalInfo.role', v)} isPreview={isPreview}/></p>
         </header>
         
         {personalInfo.summary && (
           <section className="mb-6">
             <h2 className="font-headline text-lg font-bold uppercase tracking-widest text-primary mb-2">About Me</h2>
-            <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true}/></div>
+            <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true} onAiEdit={() => onContentSelect('personalInfo.summary', personalInfo.summary)}/></div>
           </section>
         )}
 
@@ -112,6 +120,7 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
                   onSave={(v) => handleUpdate(`experience.${index}.description`, v)}
                   isPreview={isPreview}
                   className="list-disc pl-5 text-gray-700 space-y-1"
+                  onAiEdit={() => onContentSelect(`experience.${index}.description`, exp.description)}
                 />
               </div>
             ))}
@@ -127,7 +136,7 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
                   <h3 className="text-base font-bold text-gray-800"><EditableField value={proj.name || 'Project Name'} onSave={(v) => handleUpdate(`projects.${index}.name`, v)} isPreview={isPreview}/></h3>
                   {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                 </div>
-                <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/></div>
+                <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true} onAiEdit={() => onContentSelect(`projects.${index}.description`, proj.description)}/></div>
               </div>
             ))}
           </section>
