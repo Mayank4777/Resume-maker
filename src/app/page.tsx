@@ -22,12 +22,18 @@ export default function Home() {
   const { toast } = useToast();
 
   const handleDownloadDoc = async () => {
-    const previewElement = document.getElementById('printable-area');
+    // We target the #resume-paper element to get only the resume's HTML, excluding custom styles.
+    const previewElement = document.getElementById('resume-paper');
     if (!previewElement) return;
 
     setIsDownloading(true);
     try {
-      const result = await generateDocx(previewElement.innerHTML);
+      // Cloning the node to avoid modifying the original element
+      const clonedElement = previewElement.cloneNode(true) as HTMLElement;
+      // It's good practice to remove any elements that shouldn't be in the final document, like edit buttons.
+      clonedElement.querySelectorAll('[data-editable-button]').forEach(el => el.remove());
+
+      const result = await generateDocx(clonedElement.innerHTML);
       if (result.success && result.data) {
         const byteCharacters = atob(result.data);
         const byteNumbers = new Array(byteCharacters.length);
