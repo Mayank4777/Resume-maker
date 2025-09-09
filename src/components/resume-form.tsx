@@ -74,6 +74,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                 <div><Label htmlFor="address">Address</Label><Input id="address" {...register('personalInfo.address')} /></div>
                 <div><Label htmlFor="linkedin">LinkedIn</Label><Input id="linkedin" {...register('personalInfo.linkedin')} /></div>
                 <div><Label htmlFor="website">Website</Label><Input id="website" {...register('personalInfo.website')} /></div>
+                <div className="sm:col-span-2"><Label htmlFor="photoUrl">Photo URL</Label><Input id="photoUrl" {...register('personalInfo.photoUrl')} /></div>
                 <div className="sm:col-span-2 relative">
                   <div className="flex justify-between items-center mb-1">
                     <Label htmlFor="summary">Summary</Label>

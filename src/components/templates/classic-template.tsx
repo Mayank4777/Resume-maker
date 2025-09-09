@@ -1,5 +1,6 @@
 import type { ResumeData } from '@/lib/types';
 import { Mail, Phone, Linkedin, Globe, MapPin } from 'lucide-react';
+import Image from 'next/image';
 
 interface TemplateProps {
   data: ResumeData;
@@ -18,7 +19,19 @@ export default function ClassicTemplate({ data }: TemplateProps) {
 
   return (
     <div className="text-sm font-serif">
-      <header className="text-center mb-6">
+      <header className="text-center mb-6 flex flex-col items-center">
+        {personalInfo.photoUrl && (
+          <div className="mb-4">
+            <Image 
+              src={personalInfo.photoUrl} 
+              alt={personalInfo.name}
+              width={100}
+              height={100}
+              className="rounded-full"
+              data-ai-hint="profile photo"
+            />
+          </div>
+        )}
         <h1 className="font-headline text-3xl font-bold tracking-wider uppercase text-gray-800">{personalInfo.name || 'Your Name'}</h1>
         <div className="flex justify-center items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-2 flex-wrap">
           {personalInfo.email && <div className="flex items-center gap-1.5">{personalInfo.email}</div>}

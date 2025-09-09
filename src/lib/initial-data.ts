@@ -9,6 +9,7 @@ export const initialResumeData: ResumeData = {
     linkedin: 'linkedin.com/in/alexdoe',
     website: 'alexdoe.dev',
     summary: '',
+    photoUrl: 'https://picsum.photos/120/120',
   },
   experience: [
     {

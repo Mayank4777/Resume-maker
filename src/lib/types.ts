@@ -6,6 +6,7 @@ export interface PersonalInfo {
   linkedin: string;
   website: string;
   summary: string;
+  photoUrl?: string;
 }
 
 export interface Education {
@@ -41,4 +42,4 @@ export interface ResumeData {
   projects: Project[];
 }
 
-export type Template = 'modern' | 'classic';
+export type Template = 'modern' | 'classic' | 'creative';

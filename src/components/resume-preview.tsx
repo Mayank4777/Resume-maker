@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Download, Eye } from 'lucide-react';
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
+import CreativeTemplate from '@/components/templates/creative-template';
 
 interface ResumePreviewProps {
   resumeData: ResumeData;
@@ -26,6 +27,8 @@ export default function ResumePreview({
         return <ModernTemplate data={resumeData} />;
       case 'classic':
         return <ClassicTemplate data={resumeData} />;
+      case 'creative':
+        return <CreativeTemplate data={resumeData} />;
       default:
         return <ModernTemplate data={resumeData} />;
     }
@@ -46,6 +49,7 @@ export default function ResumePreview({
             <SelectContent>
               <SelectItem value="modern">Modern</SelectItem>
               <SelectItem value="classic">Classic</SelectItem>
+              <SelectItem value="creative">Creative</SelectItem>
             </SelectContent>
           </Select>
           <Button onClick={onDownload}>

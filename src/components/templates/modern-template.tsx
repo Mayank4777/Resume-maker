@@ -1,5 +1,6 @@
 import type { ResumeData } from '@/lib/types';
 import { Mail, Phone, Linkedin, Globe, MapPin } from 'lucide-react';
+import Image from 'next/image';
 
 interface TemplateProps {
   data: ResumeData;
@@ -19,7 +20,19 @@ export default function ModernTemplate({ data }: TemplateProps) {
 
   return (
     <div className="text-sm">
-      <header className="text-center mb-8">
+      <header className="text-center mb-8 flex flex-col items-center">
+        {personalInfo.photoUrl && (
+          <div className="mb-4">
+            <Image 
+              src={personalInfo.photoUrl} 
+              alt={personalInfo.name}
+              width={100}
+              height={100}
+              className="rounded-full"
+              data-ai-hint="profile photo"
+            />
+          </div>
+        )}
         <h1 className="font-headline text-4xl font-bold text-gray-800 tracking-tight">{personalInfo.name || 'Your Name'}</h1>
         <div className="flex justify-center items-center gap-x-4 gap-y-1 text-xs text-gray-600 mt-3 flex-wrap">
           {personalInfo.email && <div className="flex items-center gap-1"><Mail size={12} /> {personalInfo.email}</div>}
