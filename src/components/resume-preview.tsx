@@ -32,8 +32,8 @@ export default function ResumePreview({
   };
 
   return (
-    <div className="sticky top-0">
-      <div id="resume-controls" className="flex items-center justify-between mb-4 p-4 bg-card rounded-lg shadow-sm">
+    <div>
+      <div id="resume-controls" className="flex items-center justify-between mb-4 p-4 bg-card rounded-lg shadow-sm print:hidden">
         <div className="flex items-center gap-2">
           <Eye className="h-5 w-5 text-primary" />
           <h2 className="font-headline text-lg font-bold">Preview</h2>
@@ -57,7 +57,7 @@ export default function ResumePreview({
       <div id="printable-area">
         <div
           id="resume-paper"
-          className="bg-white rounded-lg shadow-lg p-8 md:p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] text-black transition-all duration-300 ease-in-out transform origin-top"
+          className="bg-white rounded-lg shadow-lg p-8 md:p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] text-black transition-all duration-300 ease-in-out"
           style={{ aspectRatio: '210 / 297' }}
         >
           {renderTemplate()}

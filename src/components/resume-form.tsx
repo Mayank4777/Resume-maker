@@ -33,7 +33,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
 
   const { toast } = useToast();
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
-  const [openAccordionItems, setOpenAccordionItems] = useState(['item-1', 'item-2']);
+  const [openAccordionItems, setOpenAccordionItems] = useState(['item-1']);
 
   const {
     fields: experienceFields,
@@ -86,7 +86,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
 
   return (
     <FormProvider {...formMethods}>
-      <form>
+      <form onSubmit={(e) => e.preventDefault()}>
         <Accordion type="multiple" value={openAccordionItems} onValueChange={setOpenAccordionItems} className="w-full space-y-4">
           <AccordionItem value="item-1">
             <AccordionTrigger className="font-headline text-lg text-primary flex items-center gap-2"><User className="h-5 w-5"/> Personal Information</AccordionTrigger>
