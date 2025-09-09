@@ -1,47 +1,64 @@
-export interface PersonalInfo {
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  linkedin: string;
-  website: string;
-  summary: string;
-  photoUrl?: string | null;
-  role?: string;
-}
+import { z } from 'zod';
 
-export interface Education {
-  id: string;
-  institution: string;
-  degree: string;
-  startDate: string;
-  endDate: string;
-  gpa: string;
-}
+export const PersonalInfoSchema = z.object({
+  name: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  address: z.string(),
+  linkedin: z.string(),
+  website: z.string(),
+  summary: z.string(),
+  photoUrl: z.string().nullable().optional(),
+  role: z.string().optional(),
+});
+export type PersonalInfo = z.infer<typeof PersonalInfoSchema>;
 
-export interface Experience {
-  id: string;
-  company: string;
-  role: string;
-  startDate: string;
-  endDate: string;
-  description: string;
-}
 
-export interface Project {
-  id: string;
-  name: string;
-  description: string;
-  url: string;
-}
+export const EducationSchema = z.object({
+  id: z.string(),
+  institution: z.string(),
+  degree: z.string(),
+  startDate: z.string(),
+  endDate: z.string(),
+  gpa: z.string(),
+});
+export type Education = z.infer<typeof EducationSchema>;
 
-export interface ResumeData {
-  personalInfo: PersonalInfo;
-  education: Education[];
-  experience: Experience[];
-  skills: { id: string; value: string }[];
-  projects: Project[];
-}
+
+export const ExperienceSchema = z.object({
+  id: z.string(),
+  company: z.string(),
+  role: z.string(),
+  startDate: z.string(),
+  endDate: z.string(),
+  description: z.string(),
+});
+export type Experience = z.infer<typeof ExperienceSchema>;
+
+
+export const ProjectSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  url: z.string(),
+});
+export type Project = z.infer<typeof ProjectSchema>;
+
+export const SkillSchema = z.object({
+    id: z.string(),
+    value: z.string(),
+});
+export type Skill = z.infer<typeof SkillSchema>;
+
+export const ResumeDataSchema = z.object({
+  personalInfo: PersonalInfoSchema,
+  education: z.array(EducationSchema),
+  experience: z.array(ExperienceSchema),
+  skills: z.array(SkillSchema),
+  projects: z.array(ProjectSchema),
+});
+export type ResumeData = z.infer<typeof ResumeDataSchema>;
+
 
 export type Template = 'modern' | 'classic' | 'creative';
 

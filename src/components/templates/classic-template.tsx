@@ -77,7 +77,7 @@ export default function ClassicTemplate({ data, onUpdate, onContentSelect, isPre
             <section className="mb-6">
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Summary</h2>
               <div className="text-gray-700 whitespace-pre-wrap">
-                <EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true} onAiEdit={() => onContentSelect('personalInfo.summary', personalInfo.summary)}/>
+                <EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true}/>
               </div>
             </section>
           )}
@@ -97,7 +97,6 @@ export default function ClassicTemplate({ data, onUpdate, onContentSelect, isPre
                     onSave={(v) => handleUpdate(`experience.${index}.description`, v)}
                     isPreview={isPreview}
                     className="list-disc pl-5 text-gray-700 space-y-1"
-                    onAiEdit={() => onContentSelect(`experience.${index}.description`, exp.description)}
                   />
                 </div>
               ))}
@@ -113,7 +112,7 @@ export default function ClassicTemplate({ data, onUpdate, onContentSelect, isPre
                     <h3 className="text-base font-bold text-gray-800"><EditableField value={proj.name || 'Project Name'} onSave={(v) => handleUpdate(`projects.${index}.name`, v)} isPreview={isPreview}/></h3>
                     {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                   </div>
-                  <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true} onAiEdit={() => onContentSelect(`projects.${index}.description`, proj.description)}/></div>
+                  <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true} /></div>
                 </div>
               ))}
             </section>

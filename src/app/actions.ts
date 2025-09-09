@@ -4,6 +4,7 @@ import { enhanceText } from '@/ai/flows/ai-content-enhancement';
 import { generateSummary } from '@/ai/flows/ai-summary-generation';
 import { generateStyle } from '@/ai/flows/ai-style-generation';
 import { editContent } from '@/ai/flows/ai-content-editor';
+import { runAssistant } from '@/ai/flows/ai-assistant';
 import type { ResumeData } from '@/lib/types';
 import { z } from 'zod';
 import htmlToDocx from 'html-to-docx';
@@ -89,6 +90,24 @@ export async function editContentWithAI(text: string, prompt: string): Promise<{
     return { success: false, error: 'An unexpected error occurred while editing content.' };
   }
 }
+
+export async function runAssistantWithAI(prompt: string, resumeData: ResumeData): Promise<{
+  success: boolean;
+  data?: { css?: string; resumeData?: ResumeData; response: string; };
+  error?: string;
+}> {
+  try {
+    const result = await runAssistant({ prompt, resumeData });
+    if (result) {
+      return { success: true, data: result };
+    }
+    return { success: false, error: 'Failed to run AI assistant.' };
+  } catch (error) {
+    console.error('AI Assistant Error:', error);
+    return { success: false, error: 'An unexpected error occurred with the AI assistant.' };
+  }
+}
+
 
 export async function generateDocx(htmlContent: string): Promise<{
   success: boolean;

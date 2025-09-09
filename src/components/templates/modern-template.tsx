@@ -81,7 +81,6 @@ export default function ModernTemplate({ data, onUpdate, onContentSelect, isPrev
                 onSave={(v) => handleUpdate('personalInfo.summary', v)}
                 isPreview={isPreview}
                 isTextarea={true}
-                onAiEdit={() => onContentSelect('personalInfo.summary', personalInfo.summary)}
               />
             </div>
           </section>
@@ -108,7 +107,6 @@ export default function ModernTemplate({ data, onUpdate, onContentSelect, isPrev
                     onSave={(v) => handleUpdate(`experience.${index}.description`, v)}
                     isPreview={isPreview}
                     className="text-gray-700 whitespace-pre-wrap text-sm"
-                    onAiEdit={() => onContentSelect(`experience.${index}.description`, exp.description)}
                   />
               </div>
             ))}
@@ -148,7 +146,7 @@ export default function ModernTemplate({ data, onUpdate, onContentSelect, isPrev
                    {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                 </div>
                  <div className="text-gray-700 whitespace-pre-wrap text-sm">
-                  <EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true} onAiEdit={() => onContentSelect(`projects.${index}.description`, proj.description)}/>
+                  <EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/>
                 </div>
               </div>
             ))}

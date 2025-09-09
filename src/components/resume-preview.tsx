@@ -14,9 +14,8 @@ import {
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
-import AiStyleEditor from './ai-style-editor';
-import AiContentEditor from './ai-content-editor';
-import { EditableContent } from '@/lib/types';
+import AiAssistant from '@/components/ai-assistant';
+
 
 interface ResumePreviewProps {
   resumeData: ResumeData;
@@ -38,35 +37,10 @@ export default function ResumePreview({
   isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
-  const [selectedContent, setSelectedContent] = useState<EditableContent | null>(null);
-
-  const handleContentSelect = (path: string, value: string) => {
-    setSelectedContent({ path, value });
-  };
   
-  const handleContentUpdate = (newValue: string) => {
-    if (!selectedContent) return;
-    
-    const { path } = selectedContent;
-    const keys = path.split('.');
-    const newData = JSON.parse(JSON.stringify(resumeData));
-    let current = newData;
-    for (let i = 0; i < keys.length - 1; i++) {
-      // Handle array indices
-      if (Array.isArray(current) && !isNaN(parseInt(keys[i], 10))) {
-        current = current[parseInt(keys[i], 10)];
-      } else {
-        current = current[keys[i]];
-      }
-    }
-    current[keys[keys.length - 1]] = newValue;
-    onUpdate(newData);
-    setSelectedContent(null);
-  };
-
 
   const renderTemplate = () => {
-    const props = { data: resumeData, onUpdate, isPreview: true, onContentSelect: handleContentSelect };
+    const props = { data: resumeData, onUpdate, isPreview: true, onContentSelect: () => {} };
     switch (template) {
       case 'modern':
         return <ModernTemplate {...props} />;
@@ -135,12 +109,11 @@ export default function ResumePreview({
         </div>
       </div>
       <div className="lg:col-span-1 space-y-6">
-        <AiContentEditor
-          selectedContent={selectedContent}
-          onContentUpdate={handleContentUpdate}
-          onClear={() => setSelectedContent(null)}
+        <AiAssistant 
+          resumeData={resumeData}
+          onUpdate={onUpdate}
+          onStyleChange={(css) => setCustomCss(prevCss => prevCss + '\n' + css)}
         />
-        <AiStyleEditor onStyleChange={setCustomCss} />
       </div>
     </div>
   );
