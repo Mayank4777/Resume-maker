@@ -21,16 +21,17 @@ export default function Home() {
   const [isDownloading, setIsDownloading] = useState(false);
   const { toast } = useToast();
 
+  const handlePrint = () => {
+    window.print();
+  };
+  
   const handleDownloadDoc = async () => {
-    // We target the #resume-paper element to get only the resume's HTML, excluding custom styles.
     const previewElement = document.getElementById('resume-paper');
     if (!previewElement) return;
 
     setIsDownloading(true);
     try {
-      // Cloning the node to avoid modifying the original element
       const clonedElement = previewElement.cloneNode(true) as HTMLElement;
-      // It's good practice to remove any elements that shouldn't be in the final document, like edit buttons.
       clonedElement.querySelectorAll('[data-editable-button]').forEach(el => el.remove());
 
       const result = await generateDocx(clonedElement.innerHTML);
@@ -61,10 +62,6 @@ export default function Home() {
     } finally {
       setIsDownloading(false);
     }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   const handleGenerateResume = async () => {
@@ -115,7 +112,6 @@ export default function Home() {
 
   const handleBackToForm = () => {
     setView('form');
-    // When going back to form, we should sync the changes from the preview
     if (enhancedResumeData) {
       setResumeData(enhancedResumeData);
     }

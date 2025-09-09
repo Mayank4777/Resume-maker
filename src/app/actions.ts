@@ -36,7 +36,6 @@ export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
   error?: string;
 }> {
   try {
-    // We need to filter out empty skills before sending to the AI
     const validSkills = resumeData.skills.filter(skill => typeof skill.value === 'string' && skill.value.trim() !== '');
 
     const result = await generateSummary({
@@ -93,8 +92,6 @@ export async function generateDocx(htmlContent: string): Promise<{
         return { success: true, data: fileBuffer.toString('base64') };
     }
 
-    // If html-to-docx returns a Blob or other type, handle it here if necessary
-    // For now, we assume it's primarily a Buffer on the server.
     return { success: false, error: 'Generated file was not in the expected format.'}
     
   } catch (error) {
