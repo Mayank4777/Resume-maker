@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { ResumeData } from '@/lib/types';
@@ -95,7 +96,7 @@ export default function CreativeTemplate({ data, onUpdate, onContentSelect, isPr
       <main className="col-span-2 py-6">
         <header className="mb-8">
           <h1 className="font-headline text-4xl font-bold tracking-tight text-gray-800"><EditableField value={personalInfo.name || 'Your Name'} onSave={(v) => handleUpdate('personalInfo.name', v)} isPreview={isPreview}/></h1>
-          <p className="font-headline text-lg text-primary mt-1"><EditableField value={personalInfo.role || 'Role'} onSave={(v) => handleUpdate('personalInfo.role', v)} isPreview={isPreview}/></p>
+          <div className="font-headline text-lg text-primary mt-1"><EditableField value={personalInfo.role || 'Role'} onSave={(v) => handleUpdate('personalInfo.role', v)} isPreview={isPreview}/></div>
         </header>
         
         {personalInfo.summary && (
