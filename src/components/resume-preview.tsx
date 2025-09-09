@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ResumeData, Template } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Eye, Loader2, ChevronDown } from 'lucide-react';
+import { Download, Eye, Loader2, ChevronDown, Bot, Wand2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,83 @@ import {
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
-import AiAssistant from '@/components/ai-assistant';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './ui/card';
+import { Input } from './ui/input';
+import { runAssistantWithAI } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+
+
+interface AiAssistantProps {
+  resumeData: ResumeData;
+  onUpdate: (data: ResumeData) => void;
+  onStyleChange: (css: string) => void;
+}
+
+function AiAssistant({ resumeData, onUpdate, onStyleChange }: AiAssistantProps) {
+  const [prompt, setPrompt] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleSubmit = async () => {
+    if (!prompt) return;
+    setIsLoading(true);
+    try {
+      const result = await runAssistantWithAI(prompt, resumeData);
+      if (result.success && result.data) {
+        if (result.data.css) {
+          onStyleChange(result.data.css);
+        }
+        if (result.data.resumeData) {
+          onUpdate(result.data.resumeData);
+        }
+        toast({
+          title: 'Assistant Update',
+          description: result.data.response || 'Your resume has been updated.',
+        });
+      } else {
+        toast({
+          title: 'Assistant Failed',
+          description: result.error || 'Could not process your request.',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: 'Error',
+        description: 'An unexpected error occurred.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+      setPrompt('');
+    }
+  };
+
+  return (
+    <Card className="sticky top-24">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Bot /> AI Assistant</CardTitle>
+        <CardDescription>Tell me what you want to change about your resume—content or style.</CardDescription>
+      </CardHeader>
+      <CardContent>
+         <Input
+            placeholder='e.g., "Make section titles blue and bold"'
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), handleSubmit())}
+            disabled={isLoading}
+          />
+      </CardContent>
+      <CardFooter>
+        <Button onClick={handleSubmit} disabled={isLoading || !prompt} className="w-full">
+            {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+            Update with AI
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
 
 
 interface ResumePreviewProps {
@@ -40,7 +116,7 @@ export default function ResumePreview({
   
 
   const renderTemplate = () => {
-    const props = { data: resumeData, onUpdate, isPreview: true, onContentSelect: () => {} };
+    const props = { data: resumeData, onUpdate, isPreview: true };
     switch (template) {
       case 'modern':
         return <ModernTemplate {...props} />;
@@ -112,7 +188,7 @@ export default function ResumePreview({
         <AiAssistant 
           resumeData={resumeData}
           onUpdate={onUpdate}
-          onStyleChange={(css) => setCustomCss(prevCss => prevCss + '\n' + css)}
+          onStyleChange={(css) => setCustomCss(prevCss => prevCss + '\\n' + css)}
         />
       </div>
     </div>
