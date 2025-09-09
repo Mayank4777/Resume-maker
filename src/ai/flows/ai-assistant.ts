@@ -22,7 +22,7 @@ export type AssistantInput = z.infer<typeof AssistantInputSchema>;
 
 const AssistantOutputSchema = z.object({
   css: z.string().optional().describe('The generated CSS code for styling changes.'),
-  resumeData: ResumeDataSchema.optional().describe('The updated resume data for content changes.'),
+  resumeData: z.optional(ResumeDataSchema).describe('The updated resume data for content changes.'),
   response: z.string().describe('A natural language response to the user about what was done.'),
 });
 export type AssistantOutput = z.infer<typeof AssistantOutputSchema>;
