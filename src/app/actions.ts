@@ -1,9 +1,11 @@
 'use server';
 
 import { enhanceText } from '@/ai/flows/ai-content-enhancement';
+import { generateSummary } from '@/ai/flows/ai-summary-generation';
+import type { ResumeData } from '@/lib/types';
 import { z } from 'zod';
 
-const inputSchema = z.string().min(1, 'Text cannot be empty.');
+const enhanceInputSchema = z.string().min(1, 'Text cannot be empty.');
 
 export async function enhanceWithAI(text: string): Promise<{
   success: boolean;
@@ -11,7 +13,7 @@ export async function enhanceWithAI(text: string): Promise<{
   error?: string;
 }> {
   try {
-    const validatedText = inputSchema.parse(text);
+    const validatedText = enhanceInputSchema.parse(text);
     const result = await enhanceText({ text: validatedText });
     if (result.enhancedText) {
       return { success: true, data: result.enhancedText };
@@ -23,5 +25,31 @@ export async function enhanceWithAI(text: string): Promise<{
     }
     console.error('AI Enhancement Error:', error);
     return { success: false, error: 'An unexpected error occurred while enhancing text.' };
+  }
+}
+
+export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
+  success: boolean;
+  data?: string;
+  error?: string;
+}> {
+  try {
+    // We need to filter out empty skills before sending to the AI
+    const validSkills = resumeData.skills.filter(skill => typeof skill.value === 'string' && skill.value.trim() !== '');
+
+    const result = await generateSummary({
+      personalInfo: resumeData.personalInfo,
+      experience: resumeData.experience,
+      skills: validSkills,
+      projects: resumeData.projects,
+    });
+    
+    if (result.summary) {
+      return { success: true, data: result.summary };
+    }
+    return { success: false, error: 'Failed to generate summary.' };
+  } catch (error) {
+    console.error('AI Summary Generation Error:', error);
+    return { success: false, error: 'An unexpected error occurred while generating the summary.' };
   }
 }
