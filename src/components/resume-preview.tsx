@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ResumeData, Template } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Eye, Loader2 } from 'lucide-react';
+import { Download, Eye, Loader2, Printer } from 'lucide-react';
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
@@ -43,6 +43,10 @@ export default function ResumePreview({
     }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2">
@@ -62,6 +66,10 @@ export default function ResumePreview({
                 <SelectItem value="creative">Creative</SelectItem>
               </SelectContent>
             </Select>
+            <Button onClick={handlePrint} variant="outline">
+              <Printer />
+              Download PDF
+            </Button>
             <Button onClick={onDownload} disabled={isDownloading}>
               {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
               {isDownloading ? 'Downloading...' : 'Download DOC'}
