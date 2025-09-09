@@ -63,4 +63,8 @@ export const initialResumeData: ResumeData = {
       url: 'alexdoe.dev',
     }
   ],
+  achievements: [
+    { id: 'achieve1', value: 'Employee of the Month, Tech Solutions Inc. - August 2021' },
+    { id: 'achieve2', value: 'First Place, University Hackathon 2017' },
+  ],
 };

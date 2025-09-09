@@ -37,12 +37,15 @@ export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
 }> {
   try {
     const validSkills = resumeData.skills.filter(skill => typeof skill.value === 'string' && skill.value.trim() !== '');
+    const validAchievements = (resumeData.achievements || []).filter(ach => typeof ach.value === 'string' && ach.value.trim() !== '');
+
 
     const result = await generateSummary({
       personalInfo: resumeData.personalInfo,
       experience: resumeData.experience,
       skills: validSkills,
       projects: resumeData.projects,
+      achievements: validAchievements,
     });
     
     if (result.summary) {

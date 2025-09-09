@@ -24,6 +24,7 @@ const GenerateSummaryInputSchema = z.object({
     name: z.string(),
     description: z.string(),
   })),
+  achievements: z.array(z.object({ value: z.string() })),
   personalInfo: z.object({
     name: z.string(),
     role: z.string().optional(),
@@ -44,7 +45,7 @@ const generateSummaryPrompt = ai.definePrompt({
   name: 'generateSummaryPrompt',
   input: { schema: GenerateSummaryInputSchema },
   output: { schema: GenerateSummaryOutputSchema },
-  prompt: `You are an expert resume writer. Based on the following professional experience, skills, and projects, write a concise and compelling professional summary (2-4 sentences) for a person named {{personalInfo.name}}.
+  prompt: `You are an expert resume writer. Based on the following professional experience, skills, projects, and achievements, write a concise and compelling professional summary (2-4 sentences) for a person named {{personalInfo.name}}.
 
   Experience:
   {{#each experience}}
@@ -61,6 +62,11 @@ const generateSummaryPrompt = ai.definePrompt({
   {{#each projects}}
   - Project: {{name}}
     Description: {{description}}
+  {{/each}}
+
+  Achievements:
+  {{#each achievements}}
+  - {{value}}
   {{/each}}
 
   Generated Summary:`,

@@ -14,7 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Upload } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Upload, Trophy } from 'lucide-react';
 import AiEnhanceButton from '@/components/ai-enhance-button';
 import { useToast } from '@/hooks/use-toast';
 
@@ -52,6 +52,12 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     append: appendSkill,
     remove: removeSkill,
   } = useFieldArray({ control, name: 'skills' });
+    const {
+    fields: achievementFields,
+    append: appendAchievement,
+    remove: removeAchievement,
+  } = useFieldArray({ control, name: 'achievements' });
+
 
   useEffect(() => {
     const subscription = watch((value) => {
@@ -156,7 +162,22 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
               </div>
             </AccordionContent>
           </AccordionItem>
-
+           <AccordionItem value="item-6">
+            <AccordionTrigger className="font-headline text-lg text-primary flex items-center gap-2"><Trophy className="h-5 w-5"/> Achievements</AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-4 p-1">
+                 <div className="grid grid-cols-1 gap-2">
+                    {achievementFields.map((field, index) => (
+                      <div key={field.id} className="flex items-center gap-2">
+                        <Input {...register(`achievements.${index}.value` as const)} placeholder="e.g., Employee of the Month" />
+                        <Button type="button" variant="ghost" size="icon" onClick={() => removeAchievement(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                      </div>
+                    ))}
+                  </div>
+                <Button type="button" variant="outline" onClick={() => appendAchievement({ id: crypto.randomUUID(), value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Achievement</Button>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
           <AccordionItem value="item-4">
             <AccordionTrigger className="font-headline text-lg text-primary flex items-center gap-2"><Lightbulb className="h-5 w-5"/> Skills</AccordionTrigger>
             <AccordionContent>

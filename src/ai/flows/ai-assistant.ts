@@ -9,14 +9,14 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { ResumeDataSchema } from '@/lib/types';
 import type { ResumeData } from '@/lib/types';
 
 
 const AssistantInputSchema = z.object({
   prompt: z.string().describe('The user\'s instruction on what to change.'),
-  resumeData: ResumeDataSchema.describe('The current JSON data of the resume.'),
+  resumeData: ResumeDataSchema,
 });
 export type AssistantInput = z.infer<typeof AssistantInputSchema>;
 
