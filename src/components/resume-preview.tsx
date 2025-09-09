@@ -104,6 +104,13 @@ interface ResumePreviewProps {
   isDownloading: boolean;
 }
 
+const initialDynamicStyles = {
+  backgroundColor: '#ffffff',
+  fontColor: '#000000',
+  fontSize: '12px',
+  textAlign: 'left' as 'left' | 'center' | 'right',
+};
+
 export default function ResumePreview({
   resumeData,
   template,
@@ -114,12 +121,7 @@ export default function ResumePreview({
   isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
-  const [dynamicStyles, setDynamicStyles] = useState({
-    backgroundColor: '#ffffff',
-    fontColor: '#000000',
-    fontSize: '12px',
-    textAlign: 'left' as 'left' | 'center' | 'right',
-  });
+  const [dynamicStyles, setDynamicStyles] = useState(initialDynamicStyles);
   
 
   const renderTemplate = () => {
@@ -138,6 +140,11 @@ export default function ResumePreview({
 
   const handleStyleChange = (newStyles: Partial<typeof dynamicStyles>) => {
     setDynamicStyles(prev => ({ ...prev, ...newStyles }));
+  };
+  
+  const handleResetStyles = () => {
+    setCustomCss('');
+    setDynamicStyles(initialDynamicStyles);
   };
 
   return (
@@ -207,7 +214,7 @@ export default function ResumePreview({
           onUpdate={onUpdate}
           onStyleChange={(css) => setCustomCss(prevCss => prevCss + '\\n' + css)}
         />
-        <StyleControls onStyleChange={handleStyleChange} />
+        <StyleControls onStyleChange={handleStyleChange} onReset={handleResetStyles} />
       </div>
     </div>
   );

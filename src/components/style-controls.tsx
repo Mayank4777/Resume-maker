@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from './ui/card';
 import { Label } from './ui/label';
 import { Input } from './ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { ToggleGroup, ToggleGroupItem } from './ui/toggle-group';
-import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+import { AlignLeft, AlignCenter, AlignRight, Undo2 } from 'lucide-react';
+import { Button } from './ui/button';
 
 interface StyleControlsProps {
   onStyleChange: (styles: {
@@ -15,11 +16,14 @@ interface StyleControlsProps {
     fontSize?: string;
     textAlign?: 'left' | 'center' | 'right';
   }) => void;
+  onReset: () => void;
 }
 
-export default function StyleControls({ onStyleChange }: StyleControlsProps) {
+export default function StyleControls({ onStyleChange, onReset }: StyleControlsProps) {
   const [backgroundColor, setBackgroundColor] = useState('#ffffff');
   const [fontColor, setFontColor] = useState('#000000');
+  const [fontSize, setFontSize] = useState('12px');
+  const [textAlign, setTextAlign] = useState<'left' | 'center' | 'right'>('left');
 
   const handleBackgroundColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setBackgroundColor(e.target.value);
@@ -32,14 +36,24 @@ export default function StyleControls({ onStyleChange }: StyleControlsProps) {
   };
 
   const handleFontSizeChange = (value: string) => {
+    setFontSize(value);
     onStyleChange({ fontSize: value });
   };
 
   const handleTextAlignChange = (value: 'left' | 'center' | 'right') => {
     if (value) {
+      setTextAlign(value);
       onStyleChange({ textAlign: value });
     }
   };
+
+  const handleReset = () => {
+    setBackgroundColor('#ffffff');
+    setFontColor('#000000');
+    setFontSize('12px');
+    setTextAlign('left');
+    onReset();
+  }
 
   return (
     <Card>
@@ -74,7 +88,7 @@ export default function StyleControls({ onStyleChange }: StyleControlsProps) {
         </div>
         <div>
           <Label htmlFor="font-size">Font Size</Label>
-          <Select defaultValue="12px" onValueChange={handleFontSizeChange}>
+          <Select value={fontSize} onValueChange={handleFontSizeChange}>
             <SelectTrigger id="font-size">
               <SelectValue placeholder="Select size" />
             </SelectTrigger>
@@ -89,7 +103,7 @@ export default function StyleControls({ onStyleChange }: StyleControlsProps) {
           <Label>Section Alignment</Label>
           <ToggleGroup
             type="single"
-            defaultValue="left"
+            value={textAlign}
             onValueChange={handleTextAlignChange}
             className="w-full justify-start mt-2"
           >
@@ -105,6 +119,11 @@ export default function StyleControls({ onStyleChange }: StyleControlsProps) {
           </ToggleGroup>
         </div>
       </CardContent>
+      <CardFooter>
+        <Button variant="outline" onClick={handleReset} className="w-full">
+            <Undo2 className="mr-2 h-4 w-4" /> Reset Styles
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
