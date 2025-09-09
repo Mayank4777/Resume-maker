@@ -36,9 +36,10 @@ export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
   error?: string;
 }> {
   try {
+    // Ensure optional fields are arrays, even if empty, to match the AI prompt's schema.
     const validSkills = resumeData.skills.filter(skill => typeof skill.value === 'string' && skill.value.trim() !== '');
     const validAchievements = (resumeData.achievements || []).filter(ach => typeof ach.value === 'string' && ach.value.trim() !== '');
-
+    const validCustomSections = (resumeData.customSections || []);
 
     const result = await generateSummary({
       personalInfo: resumeData.personalInfo,
@@ -46,7 +47,7 @@ export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
       skills: validSkills,
       projects: resumeData.projects,
       achievements: validAchievements,
-      customSections: resumeData.customSections || [],
+      customSections: validCustomSections,
     });
     
     if (result.summary) {
