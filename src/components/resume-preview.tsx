@@ -1,0 +1,68 @@
+'use client';
+
+import type { ResumeData, Template } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Download, Eye } from 'lucide-react';
+import ModernTemplate from '@/components/templates/modern-template';
+import ClassicTemplate from '@/components/templates/classic-template';
+
+interface ResumePreviewProps {
+  resumeData: ResumeData;
+  template: Template;
+  onTemplateChange: (template: Template) => void;
+  onDownload: () => void;
+}
+
+export default function ResumePreview({
+  resumeData,
+  template,
+  onTemplateChange,
+  onDownload,
+}: ResumePreviewProps) {
+  const renderTemplate = () => {
+    switch (template) {
+      case 'modern':
+        return <ModernTemplate data={resumeData} />;
+      case 'classic':
+        return <ClassicTemplate data={resumeData} />;
+      default:
+        return <ModernTemplate data={resumeData} />;
+    }
+  };
+
+  return (
+    <div className="sticky top-0">
+      <div id="resume-controls" className="flex items-center justify-between mb-4 p-4 bg-card rounded-lg shadow-sm">
+        <div className="flex items-center gap-2">
+          <Eye className="h-5 w-5 text-primary" />
+          <h2 className="font-headline text-lg font-bold">Preview</h2>
+        </div>
+        <div className="flex items-center gap-4">
+          <Select value={template} onValueChange={(value) => onTemplateChange(value as Template)}>
+            <SelectTrigger className="w-[150px]">
+              <SelectValue placeholder="Select Template" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="modern">Modern</SelectItem>
+              <SelectItem value="classic">Classic</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button onClick={onDownload}>
+            <Download className="mr-2 h-4 w-4" />
+            Download PDF
+          </Button>
+        </div>
+      </div>
+      <div id="printable-area">
+        <div
+          id="resume-paper"
+          className="bg-white rounded-lg shadow-lg p-8 md:p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] text-black transition-all duration-300 ease-in-out transform origin-top"
+          style={{ aspectRatio: '210 / 297' }}
+        >
+          {renderTemplate()}
+        </div>
+      </div>
+    </div>
+  );
+}
