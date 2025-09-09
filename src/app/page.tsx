@@ -11,6 +11,9 @@ import { ArrowRight, Edit } from 'lucide-react';
 import { enhanceWithAI, generateSummaryWithAI, generateDocx } from './actions';
 import { saveAs } from 'file-saver';
 import { useToast } from '@/hooks/use-toast';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+
 
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
@@ -27,11 +30,7 @@ export default function Home() {
 
     setIsDownloading(true);
     try {
-      const clonedElement = previewElement.cloneNode(true) as HTMLElement;
-      // Remove any interactive elements that shouldn't be in the doc
-      clonedElement.querySelectorAll('[data-editable-button]').forEach(el => el.remove());
-      
-      const result = await generateDocx(clonedElement.outerHTML);
+      const result = await generateDocx(previewElement.innerHTML);
       
       if (result.success && result.data) {
         const byteCharacters = atob(result.data);
@@ -62,8 +61,57 @@ export default function Home() {
     }
   };
   
-  const handlePrint = () => {
-    window.print();
+  const handleDownloadPdf = async () => {
+    const input = document.getElementById('resume-paper');
+    if (!input) return;
+
+    setIsDownloading(true);
+    try {
+      const canvas = await html2canvas(input, {
+        scale: 2, // Higher scale for better quality
+        useCORS: true,
+      });
+      const imgData = canvas.toDataURL('image/png');
+      
+      // A4 dimensions in points: 595.28 x 841.89
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'pt',
+        format: 'a4'
+      });
+
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const canvasAspectRatio = canvasWidth / canvasHeight;
+      const pdfAspectRatio = pdfWidth / pdfHeight;
+
+      let finalWidth, finalHeight;
+      
+      if (canvasAspectRatio > pdfAspectRatio) {
+        finalWidth = pdfWidth;
+        finalHeight = pdfWidth / canvasAspectRatio;
+      } else {
+        finalHeight = pdfHeight;
+        finalWidth = pdfHeight * canvasAspectRatio;
+      }
+      
+      const x = (pdfWidth - finalWidth) / 2;
+      const y = (pdfHeight - finalHeight) / 2;
+      
+      pdf.addImage(imgData, 'PNG', x, y, finalWidth, finalHeight);
+      pdf.save(`${(enhancedResumeData || resumeData).personalInfo.name}-resume.pdf`);
+    } catch (e) {
+       console.error(e);
+       toast({
+          title: 'PDF Download Failed',
+          description: 'An unexpected error occurred while generating the PDF.',
+          variant: 'destructive',
+        });
+    } finally {
+       setIsDownloading(false);
+    }
   };
 
   const handleGenerateResume = async () => {
@@ -154,7 +202,7 @@ export default function Home() {
               template={selectedTemplate}
               onTemplateChange={setSelectedTemplate}
               onDownloadDoc={handleDownloadDoc}
-              onDownloadPdf={handlePrint}
+              onDownloadPdf={handleDownloadPdf}
               onUpdate={handlePreviewUpdate}
               isDownloading={isDownloading}
             />
