@@ -8,7 +8,7 @@ import ResumePreview from '@/components/resume-preview';
 import Header from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Edit } from 'lucide-react';
-import { enhanceWithAI } from './actions';
+import { enhanceWithAI, generateSummaryWithAI } from './actions';
 
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
@@ -27,8 +27,14 @@ export default function Home() {
       // Create a deep copy to avoid mutating the original state directly
       const enhancedData = JSON.parse(JSON.stringify(resumeData));
 
-      // Enhance Summary
-      if (enhancedData.personalInfo.summary) {
+      // Generate Summary if it's empty
+      if (!enhancedData.personalInfo.summary) {
+        const summaryResult = await generateSummaryWithAI(enhancedData);
+        if (summaryResult.success && summaryResult.data) {
+          enhancedData.personalInfo.summary = summaryResult.data;
+        }
+      } else {
+        // Or enhance the existing one
         const summaryResult = await enhanceWithAI(enhancedData.personalInfo.summary);
         if (summaryResult.success && summaryResult.data) {
           enhancedData.personalInfo.summary = summaryResult.data;

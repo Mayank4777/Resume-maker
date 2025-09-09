@@ -8,7 +8,7 @@ export const initialResumeData: ResumeData = {
     address: '123 Main Street, Anytown, USA',
     linkedin: 'linkedin.com/in/alexdoe',
     website: 'alexdoe.dev',
-    summary: 'Innovative and results-driven Web Developer with a passion for creating dynamic and user-friendly web applications. Adept at collaborating with cross-functional teams to deliver high-quality software solutions.',
+    summary: '',
   },
   experience: [
     {

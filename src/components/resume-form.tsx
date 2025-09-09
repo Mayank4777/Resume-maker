@@ -14,11 +14,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Sparkles, Loader2 } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban } from 'lucide-react';
 import AiEnhanceButton from '@/components/ai-enhance-button';
-import { generateSummaryWithAI } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 
 interface ResumeFormProps {
   initialData: ResumeData;
@@ -29,10 +27,9 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
   const formMethods = useForm<ResumeData>({
     defaultValues: initialData,
   });
-  const { register, control, watch, getValues, setValue } = formMethods;
+  const { register, control, watch } = formMethods;
 
   const { toast } = useToast();
-  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [openAccordionItems, setOpenAccordionItems] = useState(['item-1']);
 
   const {
@@ -63,27 +60,6 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     return () => subscription.unsubscribe();
   }, [watch, onUpdate]);
 
-  const handleGenerateSummary = async () => {
-    setIsGeneratingSummary(true);
-    const currentData = getValues();
-    const result = await generateSummaryWithAI(currentData);
-
-    if (result.success && result.data) {
-      setValue('personalInfo.summary', result.data, { shouldDirty: true, shouldValidate: true });
-      toast({
-        title: 'Summary Generated',
-        description: 'An AI-powered summary has been created for you.',
-      });
-    } else {
-      toast({
-        title: 'Summary Generation Failed',
-        description: result.error || 'An unknown error occurred.',
-        variant: 'destructive',
-      });
-    }
-    setIsGeneratingSummary(false);
-  };
-
   return (
     <FormProvider {...formMethods}>
       <form onSubmit={(e) => e.preventDefault()}>
@@ -101,30 +77,6 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                 <div className="sm:col-span-2 relative">
                   <div className="flex justify-between items-center mb-1">
                     <Label htmlFor="summary">Summary</Label>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={handleGenerateSummary}
-                            disabled={isGeneratingSummary}
-                            className="h-7"
-                          >
-                            {isGeneratingSummary ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Sparkles className="h-4 w-4" />
-                            )}
-                            <span className="ml-2 hidden sm:inline">Generate Summary</span>
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Generate summary with AI</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
                   </div>
                   <Textarea id="summary" {...register('personalInfo.summary')} rows={4} className="pr-12"/>
                   <AiEnhanceButton fieldName="personalInfo.summary" />
