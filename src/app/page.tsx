@@ -63,6 +63,10 @@ export default function Home() {
     }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   const handleGenerateResume = async () => {
     setIsGenerating(true);
     try {
@@ -151,7 +155,8 @@ export default function Home() {
               resumeData={enhancedResumeData || resumeData}
               template={selectedTemplate}
               onTemplateChange={setSelectedTemplate}
-              onDownload={handleDownloadDoc}
+              onDownloadDoc={handleDownloadDoc}
+              onDownloadPdf={handlePrint}
               onUpdate={handlePreviewUpdate}
               isDownloading={isDownloading}
             />

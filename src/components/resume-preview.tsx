@@ -15,7 +15,8 @@ interface ResumePreviewProps {
   resumeData: ResumeData;
   template: Template;
   onTemplateChange: (template: Template) => void;
-  onDownload: () => void;
+  onDownloadDoc: () => void;
+  onDownloadPdf: () => void;
   onUpdate: (data: ResumeData) => void;
   isDownloading: boolean;
 }
@@ -24,7 +25,8 @@ export default function ResumePreview({
   resumeData,
   template,
   onTemplateChange,
-  onDownload,
+  onDownloadDoc,
+  onDownloadPdf,
   onUpdate,
   isDownloading,
 }: ResumePreviewProps) {
@@ -42,10 +44,6 @@ export default function ResumePreview({
       default:
         return <ModernTemplate {...props} />;
     }
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   return (
@@ -67,11 +65,11 @@ export default function ResumePreview({
                 <SelectItem value="creative">Creative</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handlePrint} variant="outline">
+            <Button onClick={onDownloadPdf} variant="outline">
               <Printer />
               Download PDF
             </Button>
-            <Button onClick={onDownload} disabled={isDownloading}>
+            <Button onClick={onDownloadDoc} disabled={isDownloading}>
               {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
               {isDownloading ? 'Downloading...' : 'Download DOC'}
             </Button>
