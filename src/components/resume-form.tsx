@@ -142,12 +142,12 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {skillFields.map((field, index) => (
                       <div key={field.id} className="flex items-center gap-2">
-                        <Input {...register(`skills.${index}.value` as any)} />
+                        <Input {...register(`skills.${index}` as const)} />
                         <Button variant="ghost" size="icon" onClick={() => removeSkill(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </div>
                     ))}
                   </div>
-                <Button variant="outline" onClick={() => appendSkill({ value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Skill</Button>
+                <Button variant="outline" onClick={() => appendSkill('')}><PlusCircle className="mr-2 h-4 w-4" /> Add Skill</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
