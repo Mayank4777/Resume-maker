@@ -56,4 +56,5 @@ export const initialResumeData: ResumeData = {
       url: 'github.com/alexdoe/e-commerce',
     },
   ],
+  customSections: [],
 };

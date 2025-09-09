@@ -6,7 +6,7 @@ interface TemplateProps {
 }
 
 export default function ModernTemplate({ data }: TemplateProps) {
-  const { personalInfo, experience, education, skills, projects } = data;
+  const { personalInfo, experience, education, skills, projects, customSections } = data;
   
   // A helper to handle skills which can be an array of objects or strings
   const getSkillValue = (skill: any): string => {
@@ -81,6 +81,17 @@ export default function ModernTemplate({ data }: TemplateProps) {
                 <p className="text-gray-700 whitespace-pre-wrap text-sm">{proj.description}</p>
               </div>
             ))}
+          </section>
+        )}
+
+        {customSections.length > 0 && (
+           <section className="mb-6">
+            {customSections.map(section => (
+                <div key={section.id} className="mb-6 last:mb-0">
+                  <h2 className="font-headline text-lg font-bold border-b-2 border-gray-200 pb-1 mb-2 text-gray-700">{section.title || 'Custom Section'}</h2>
+                  <p className="text-gray-700 whitespace-pre-wrap">{section.content}</p>
+                </div>
+              ))}
           </section>
         )}
         

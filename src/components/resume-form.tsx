@@ -14,7 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Sparkles } from 'lucide-react';
 import AiEnhanceButton from '@/components/ai-enhance-button';
 
 interface ResumeFormProps {
@@ -48,6 +48,11 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     append: appendSkill,
     remove: removeSkill,
   } = useFieldArray({ control, name: 'skills' });
+  const {
+    fields: customSectionFields,
+    append: appendCustomSection,
+    remove: removeCustomSection,
+  } = useFieldArray({ control, name: 'customSections' });
 
 
   useEffect(() => {
@@ -85,7 +90,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
             <AccordionContent>
               <div className="space-y-4 p-1">
                 {experienceFields.map((field, index) => (
-                  <Card key={field.id}>
+                  <Card key={field.id} className="bg-secondary/20">
                     <CardHeader className="flex flex-row items-center justify-between py-4">
                       <CardTitle className="text-base font-medium">Experience {index + 1}</CardTitle>
                       <Button variant="ghost" size="icon" onClick={() => removeExperience(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
@@ -111,7 +116,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
             <AccordionContent>
               <div className="space-y-4 p-1">
                 {educationFields.map((field, index) => (
-                  <Card key={field.id}>
+                  <Card key={field.id} className="bg-secondary/20">
                      <CardHeader className="flex flex-row items-center justify-between py-4">
                       <CardTitle className="text-base font-medium">Education {index + 1}</CardTitle>
                       <Button variant="ghost" size="icon" onClick={() => removeEducation(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
@@ -152,7 +157,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
             <AccordionContent>
                <div className="space-y-4 p-1">
                 {projectFields.map((field, index) => (
-                  <Card key={field.id}>
+                  <Card key={field.id} className="bg-secondary/20">
                      <CardHeader className="flex flex-row items-center justify-between py-4">
                       <CardTitle className="text-base font-medium">Project {index + 1}</CardTitle>
                       <Button variant="ghost" size="icon" onClick={() => removeProject(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
@@ -167,6 +172,34 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                   </Card>
                 ))}
                 <Button variant="outline" onClick={() => appendProject({ id: crypto.randomUUID(), name: '', description: '', url: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Project</Button>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="item-6">
+            <AccordionTrigger className="font-headline text-lg text-primary flex items-center gap-2"><Sparkles className="h-5 w-5"/> Custom Sections</AccordionTrigger>
+            <AccordionContent>
+               <div className="space-y-4 p-1">
+                {customSectionFields.map((field, index) => (
+                  <Card key={field.id} className="bg-secondary/20">
+                     <CardHeader className="flex flex-row items-center justify-between py-4">
+                      <Input
+                        placeholder="Section Title"
+                        {...register(`customSections.${index}.title`)}
+                        className="text-base font-medium border-none !ring-0 focus:!ring-0 p-0"
+                      />
+                      <Button variant="ghost" size="icon" onClick={() => removeCustomSection(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="relative">
+                        <Label>Content</Label>
+                        <Textarea {...register(`customSections.${index}.content`)} rows={5} className="pr-12"/>
+                        <AiEnhanceButton fieldName={`customSections.${index}.content`} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+                <Button variant="outline" onClick={() => appendCustomSection({ id: crypto.randomUUID(), title: 'New Section', content: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Custom Section</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
