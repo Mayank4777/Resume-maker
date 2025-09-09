@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useState } from 'react';
 import type { ResumeData, Template } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Eye, Loader2, Printer } from 'lucide-react';
+import { Download, Eye, Loader2 } from 'lucide-react';
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
@@ -29,10 +28,6 @@ export default function ResumePreview({
   isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const renderTemplate = () => {
     const props = { data: resumeData, onUpdate, isPreview: true };
@@ -67,10 +62,6 @@ export default function ResumePreview({
                 <SelectItem value="creative">Creative</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={handlePrint}>
-              <Printer />
-              Download PDF
-            </Button>
             <Button onClick={onDownloadDoc} disabled={isDownloading}>
               {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
               {isDownloading ? 'Downloading...' : 'Download DOC'}
