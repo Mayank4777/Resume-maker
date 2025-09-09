@@ -3,7 +3,6 @@
 import { cn } from '@/lib/utils';
 import React, { useState } from 'react';
 import Image from 'next/image';
-import ImageCropper from './image-cropper';
 import { Button } from './ui/button';
 import { Wand2 } from 'lucide-react';
 
@@ -133,7 +132,6 @@ interface EditableImageProps {
 
 export function EditableImage({ src, alt, onSave, isPreview, width, height, className }: EditableImageProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
 
   if (!src) return null;
 
@@ -159,16 +157,12 @@ export function EditableImage({ src, alt, onSave, isPreview, width, height, clas
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImageToCrop(reader.result as string);
+        onSave(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleCropSave = (croppedImage: string) => {
-    onSave(croppedImage);
-    setImageToCrop(null);
-  };
 
   return (
     <>
@@ -193,13 +187,6 @@ export function EditableImage({ src, alt, onSave, isPreview, width, height, clas
           Click to edit
         </div>
       </div>
-       {imageToCrop && (
-        <ImageCropper
-          imgSrc={imageToCrop}
-          onSave={handleCropSave}
-          onCancel={() => setImageToCrop(null)}
-        />
-      )}
     </>
   );
 }
