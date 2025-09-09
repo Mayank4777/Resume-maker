@@ -1,12 +1,15 @@
 import type { ResumeData } from '@/lib/types';
 import { Mail, Phone, Linkedin, Globe, MapPin } from 'lucide-react';
 import Image from 'next/image';
+import { EditableField, EditableList } from '../editable-field';
 
 interface TemplateProps {
   data: ResumeData;
+  onUpdate: (data: ResumeData) => void;
+  isPreview?: boolean;
 }
 
-export default function ClassicTemplate({ data }: TemplateProps) {
+export default function ClassicTemplate({ data, onUpdate, isPreview }: TemplateProps) {
   const { personalInfo, experience, education, skills, projects } = data;
 
   const getSkillValue = (skill: any): string => {
@@ -16,6 +19,17 @@ export default function ClassicTemplate({ data }: TemplateProps) {
   };
 
   const validSkills = skills.map(getSkillValue).filter(Boolean);
+  
+  const handleUpdate = (path: string, value: string) => {
+    const keys = path.split('.');
+    const newData = JSON.parse(JSON.stringify(data));
+    let current = newData;
+    for (let i = 0; i < keys.length - 1; i++) {
+      current = current[keys[i]];
+    }
+    current[keys[keys.length - 1]] = value;
+    onUpdate(newData);
+  };
 
   return (
     <div className="text-sm font-serif">
@@ -32,15 +46,17 @@ export default function ClassicTemplate({ data }: TemplateProps) {
             />
           </div>
         )}
-        <h1 className="font-headline text-3xl font-bold tracking-wider uppercase text-gray-800">{personalInfo.name || 'Your Name'}</h1>
+        <h1 className="font-headline text-3xl font-bold tracking-wider uppercase text-gray-800">
+          <EditableField value={personalInfo.name || 'Your Name'} onSave={(v) => handleUpdate('personalInfo.name', v)} isPreview={isPreview}/>
+        </h1>
         <div className="flex justify-center items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-2 flex-wrap">
-          {personalInfo.email && <div className="flex items-center gap-1.5">{personalInfo.email}</div>}
-          {personalInfo.phone && <div className="flex items-center gap-1.5">| {personalInfo.phone}</div>}
-          {personalInfo.address && <div className="flex items-center gap-1.5">| {personalInfo.address}</div>}
+          {personalInfo.email && <div className="flex items-center gap-1.5"><EditableField value={personalInfo.email} onSave={(v) => handleUpdate('personalInfo.email', v)} isPreview={isPreview}/></div>}
+          {personalInfo.phone && <div className="flex items-center gap-1.5">| <EditableField value={personalInfo.phone} onSave={(v) => handleUpdate('personalInfo.phone', v)} isPreview={isPreview}/></div>}
+          {personalInfo.address && <div className="flex items-center gap-1.5">| <EditableField value={personalInfo.address} onSave={(v) => handleUpdate('personalInfo.address', v)} isPreview={isPreview}/></div>}
         </div>
          <div className="flex justify-center items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-1 flex-wrap">
-          {personalInfo.linkedin && <a href={`//${personalInfo.linkedin}`} className="text-blue-600 hover:underline">{personalInfo.linkedin}</a>}
-          {personalInfo.website && <a href={`//${personalInfo.website}`} className="text-blue-600 hover:underline">{personalInfo.website && `| ${personalInfo.website}`}</a>}
+          {personalInfo.linkedin && <a href={`//${personalInfo.linkedin}`} className="text-blue-600 hover:underline"><EditableField value={personalInfo.linkedin} onSave={(v) => handleUpdate('personalInfo.linkedin', v)} isPreview={isPreview}/></a>}
+          {personalInfo.website && <a href={`//${personalInfo.website}`} className="text-blue-600 hover:underline">| <EditableField value={personalInfo.website} onSave={(v) => handleUpdate('personalInfo.website', v)} isPreview={isPreview}/></a>}
         </div>
       </header>
       
@@ -51,23 +67,28 @@ export default function ClassicTemplate({ data }: TemplateProps) {
           {personalInfo.summary && (
             <section className="mb-6">
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Summary</h2>
-              <p className="text-gray-700 whitespace-pre-wrap">{personalInfo.summary}</p>
+              <p className="text-gray-700 whitespace-pre-wrap">
+                <EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true}/>
+              </p>
             </section>
           )}
 
           {experience.length > 0 && (
             <section className="mb-6">
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Experience</h2>
-              {experience.map(exp => (
+              {experience.map((exp, index) => (
                 <div key={exp.id} className="mb-4 last:mb-0">
                   <div className="flex justify-between items-baseline">
-                    <h3 className="text-base font-bold text-gray-800">{exp.role || 'Role'}</h3>
-                    <div className="text-xs text-gray-500">{exp.startDate} - {exp.endDate}</div>
+                    <h3 className="text-base font-bold text-gray-800"><EditableField value={exp.role || 'Role'} onSave={(v) => handleUpdate(`experience.${index}.role`, v)} isPreview={isPreview}/></h3>
+                    <div className="text-xs text-gray-500"><EditableField value={exp.startDate} onSave={(v) => handleUpdate(`experience.${index}.startDate`, v)} isPreview={isPreview}/> - <EditableField value={exp.endDate} onSave={(v) => handleUpdate(`experience.${index}.endDate`, v)} isPreview={isPreview}/></div>
                   </div>
-                  <div className="text-sm font-medium text-gray-600 mb-1">{exp.company || 'Company'}</div>
-                  <ul className="list-disc pl-5 text-gray-700 space-y-1">
-                    {exp.description.split('\n').map((line, i) => line.trim() ? <li key={i}>{line.replace(/^- /, '')}</li> : null)}
-                  </ul>
+                  <div className="text-sm font-medium text-gray-600 mb-1"><EditableField value={exp.company || 'Company'} onSave={(v) => handleUpdate(`experience.${index}.company`, v)} isPreview={isPreview}/></div>
+                  <EditableList
+                    value={exp.description}
+                    onSave={(v) => handleUpdate(`experience.${index}.description`, v)}
+                    isPreview={isPreview}
+                    className="list-disc pl-5 text-gray-700 space-y-1"
+                  />
                 </div>
               ))}
             </section>
@@ -76,13 +97,13 @@ export default function ClassicTemplate({ data }: TemplateProps) {
           {projects.length > 0 && (
             <section>
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Projects</h2>
-              {projects.map(proj => (
+              {projects.map((proj, index) => (
                 <div key={proj.id} className="mb-3 last:mb-0">
                   <div className="flex items-baseline gap-2">
-                    <h3 className="text-base font-bold text-gray-800">{proj.name || 'Project Name'}</h3>
-                    {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">({proj.url})</a>}
+                    <h3 className="text-base font-bold text-gray-800"><EditableField value={proj.name || 'Project Name'} onSave={(v) => handleUpdate(`projects.${index}.name`, v)} isPreview={isPreview}/></h3>
+                    {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                   </div>
-                  <p className="text-gray-700 whitespace-pre-wrap">{proj.description}</p>
+                  <p className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/></p>
                 </div>
               ))}
             </section>
@@ -93,12 +114,12 @@ export default function ClassicTemplate({ data }: TemplateProps) {
           {education.length > 0 && (
             <section className="mb-6">
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Education</h2>
-              {education.map(edu => (
+              {education.map((edu, index) => (
                 <div key={edu.id} className="mb-2 last:mb-0">
-                  <h3 className="text-base font-bold text-gray-800">{edu.degree || 'Degree'}</h3>
-                  <div className="text-sm font-medium text-gray-600">{edu.institution || 'Institution'}</div>
-                  <div className="text-xs text-gray-500">{edu.startDate} - {edu.endDate}</div>
-                  {edu.gpa && <div className="text-xs text-gray-500">GPA: {edu.gpa}</div>}
+                  <h3 className="text-base font-bold text-gray-800"><EditableField value={edu.degree || 'Degree'} onSave={(v) => handleUpdate(`education.${index}.degree`, v)} isPreview={isPreview}/></h3>
+                  <div className="text-sm font-medium text-gray-600"><EditableField value={edu.institution || 'Institution'} onSave={(v) => handleUpdate(`education.${index}.institution`, v)} isPreview={isPreview}/></div>
+                  <div className="text-xs text-gray-500"><EditableField value={edu.startDate} onSave={(v) => handleUpdate(`education.${index}.startDate`, v)} isPreview={isPreview}/> - <EditableField value={edu.endDate} onSave={(v) => handleUpdate(`education.${index}.endDate`, v)} isPreview={isPreview}/></div>
+                  {edu.gpa && <div className="text-xs text-gray-500">GPA: <EditableField value={edu.gpa} onSave={(v) => handleUpdate(`education.${index}.gpa`, v)} isPreview={isPreview}/></div>}
                 </div>
               ))}
             </section>
@@ -109,7 +130,7 @@ export default function ClassicTemplate({ data }: TemplateProps) {
               <h2 className="font-headline text-base font-bold uppercase tracking-widest text-gray-600 mb-2">Skills</h2>
               <ul className="space-y-1">
                 {validSkills.map((skill, index) => (
-                  <li key={index} className="text-gray-700">{skill}</li>
+                  <li key={index} className="text-gray-700"><EditableField value={skill} onSave={(v) => handleUpdate(`skills.${index}.value`, v)} isPreview={isPreview}/></li>
                 ))}
               </ul>
             </section>

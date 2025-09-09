@@ -2,6 +2,7 @@
 
 import { enhanceText } from '@/ai/flows/ai-content-enhancement';
 import { generateSummary } from '@/ai/flows/ai-summary-generation';
+import { generateStyle } from '@/ai/flows/ai-style-generation';
 import type { ResumeData } from '@/lib/types';
 import { z } from 'zod';
 
@@ -51,5 +52,22 @@ export async function generateSummaryWithAI(resumeData: ResumeData): Promise<{
   } catch (error) {
     console.error('AI Summary Generation Error:', error);
     return { success: false, error: 'An unexpected error occurred while generating the summary.' };
+  }
+}
+
+export async function generateStyleWithAI(prompt: string): Promise<{
+  success: boolean;
+  data?: string;
+  error?: string;
+}> {
+  try {
+    const result = await generateStyle({ prompt });
+    if (result.css) {
+      return { success: true, data: result.css };
+    }
+    return { success: false, error: 'Failed to generate style.' };
+  } catch (error) {
+    console.error('AI Style Generation Error:', error);
+    return { success: false, error: 'An unexpected error occurred while generating the style.' };
   }
 }

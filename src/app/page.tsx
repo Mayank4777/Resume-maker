@@ -9,6 +9,8 @@ import Header from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Edit } from 'lucide-react';
 import { enhanceWithAI, generateSummaryWithAI } from './actions';
+import { saveAs } from 'file-saver';
+import htmlToDocx from 'html-to-docx';
 
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
@@ -17,31 +19,43 @@ export default function Home() {
   const [view, setView] = useState<'form' | 'preview'>('form');
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const handlePrint = () => {
-    window.print();
+  const handleDownloadDoc = async () => {
+    const previewElement = document.getElementById('printable-area');
+    if (!previewElement) return;
+
+    try {
+      const fileBuffer = await htmlToDocx(previewElement.innerHTML, undefined, {
+          orientation: 'portrait',
+          margins: {
+            top: 720, // 0.5 inch
+            right: 720,
+            bottom: 720,
+            left: 720,
+          },
+      });
+      saveAs(fileBuffer as Blob, `${(enhancedResumeData || resumeData).personalInfo.name}-resume.docx`);
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const handleGenerateResume = async () => {
     setIsGenerating(true);
     try {
-      // Create a deep copy to avoid mutating the original state directly
       const enhancedData = JSON.parse(JSON.stringify(resumeData));
 
-      // Generate Summary if it's empty
       if (!enhancedData.personalInfo.summary) {
         const summaryResult = await generateSummaryWithAI(enhancedData);
         if (summaryResult.success && summaryResult.data) {
           enhancedData.personalInfo.summary = summaryResult.data;
         }
       } else {
-        // Or enhance the existing one
         const summaryResult = await enhanceWithAI(enhancedData.personalInfo.summary);
         if (summaryResult.success && summaryResult.data) {
           enhancedData.personalInfo.summary = summaryResult.data;
         }
       }
 
-      // Enhance Experience Descriptions
       for (const exp of enhancedData.experience) {
         if (exp.description) {
           const expResult = await enhanceWithAI(exp.description);
@@ -51,7 +65,6 @@ export default function Home() {
         }
       }
 
-      // Enhance Project Descriptions
       for (const proj of enhancedData.projects) {
         if (proj.description) {
           const projResult = await enhanceWithAI(proj.description);
@@ -65,7 +78,6 @@ export default function Home() {
       setView('preview');
     } catch (error) {
       console.error("Error during AI enhancement:", error);
-      // If enhancement fails, show the preview with original data
       setEnhancedResumeData(resumeData);
       setView('preview');
     } finally {
@@ -75,9 +87,16 @@ export default function Home() {
 
   const handleBackToForm = () => {
     setView('form');
-    setEnhancedResumeData(null); // Clear enhanced data when going back
+    // When going back to form, we should sync the changes from the preview
+    if (enhancedResumeData) {
+      setResumeData(enhancedResumeData);
+    }
+    setEnhancedResumeData(null); 
   };
-
+  
+  const handlePreviewUpdate = (updatedData: ResumeData) => {
+    setEnhancedResumeData(updatedData);
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -108,7 +127,8 @@ export default function Home() {
               resumeData={enhancedResumeData || resumeData}
               template={selectedTemplate}
               onTemplateChange={setSelectedTemplate}
-              onDownload={handlePrint}
+              onDownload={handleDownloadDoc}
+              onUpdate={handlePreviewUpdate}
             />
           </div>
         )}

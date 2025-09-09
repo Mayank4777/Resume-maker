@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { ResumeData, Template } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -7,12 +8,14 @@ import { Download, Eye } from 'lucide-react';
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
+import AiStyleEditor from './ai-style-editor';
 
 interface ResumePreviewProps {
   resumeData: ResumeData;
   template: Template;
   onTemplateChange: (template: Template) => void;
   onDownload: () => void;
+  onUpdate: (data: ResumeData) => void;
 }
 
 export default function ResumePreview({
@@ -20,52 +23,62 @@ export default function ResumePreview({
   template,
   onTemplateChange,
   onDownload,
+  onUpdate,
 }: ResumePreviewProps) {
+  const [customCss, setCustomCss] = useState('');
+
   const renderTemplate = () => {
+    const props = { data: resumeData, onUpdate, isPreview: true };
     switch (template) {
       case 'modern':
-        return <ModernTemplate data={resumeData} />;
+        return <ModernTemplate {...props} />;
       case 'classic':
-        return <ClassicTemplate data={resumeData} />;
+        return <ClassicTemplate {...props} />;
       case 'creative':
-        return <CreativeTemplate data={resumeData} />;
+        return <CreativeTemplate {...props} />;
       default:
-        return <ModernTemplate data={resumeData} />;
+        return <ModernTemplate {...props} />;
     }
   };
 
   return (
-    <div>
-      <div id="resume-controls" className="flex items-center justify-between mb-4 p-4 bg-card rounded-lg shadow-sm print:hidden">
-        <div className="flex items-center gap-2">
-          <Eye className="h-5 w-5 text-primary" />
-          <h2 className="font-headline text-lg font-bold">Preview</h2>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2">
+        <div id="resume-controls" className="flex items-center justify-between mb-4 p-4 bg-card rounded-lg shadow-sm print:hidden">
+          <div className="flex items-center gap-2">
+            <Eye className="h-5 w-5 text-primary" />
+            <h2 className="font-headline text-lg font-bold">Preview</h2>
+          </div>
+          <div className="flex items-center gap-4">
+            <Select value={template} onValueChange={(value) => onTemplateChange(value as Template)}>
+              <SelectTrigger className="w-[150px]">
+                <SelectValue placeholder="Select Template" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="modern">Modern</SelectItem>
+                <SelectItem value="classic">Classic</SelectItem>
+                <SelectItem value="creative">Creative</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button onClick={onDownload}>
+              <Download className="mr-2 h-4 w-4" />
+              Download DOC
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-4">
-          <Select value={template} onValueChange={(value) => onTemplateChange(value as Template)}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Select Template" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="modern">Modern</SelectItem>
-              <SelectItem value="classic">Classic</SelectItem>
-              <SelectItem value="creative">Creative</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button onClick={onDownload}>
-            <Download className="mr-2 h-4 w-4" />
-            Download PDF
-          </Button>
+        <div id="printable-area" className="resume-preview">
+          <style>{customCss}</style>
+          <div
+            id="resume-paper"
+            className="bg-white rounded-lg shadow-lg p-8 md:p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] text-black transition-all duration-300 ease-in-out"
+            style={{ aspectRatio: '210 / 297' }}
+          >
+            {renderTemplate()}
+          </div>
         </div>
       </div>
-      <div id="printable-area">
-        <div
-          id="resume-paper"
-          className="bg-white rounded-lg shadow-lg p-8 md:p-12 mx-auto w-full max-w-[210mm] min-h-[297mm] text-black transition-all duration-300 ease-in-out"
-          style={{ aspectRatio: '210 / 297' }}
-        >
-          {renderTemplate()}
-        </div>
+      <div className="lg:col-span-1">
+        <AiStyleEditor onStyleChange={setCustomCss} />
       </div>
     </div>
   );
