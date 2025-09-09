@@ -21,6 +21,7 @@ interface ResumePreviewProps {
   template: Template;
   onTemplateChange: (template: Template) => void;
   onDownloadDoc: () => void;
+  onDownloadPdf: () => void;
   onUpdate: (data: ResumeData) => void;
   isDownloading: boolean;
 }
@@ -30,14 +31,11 @@ export default function ResumePreview({
   template,
   onTemplateChange,
   onDownloadDoc,
+  onDownloadPdf,
   onUpdate,
   isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
-
-  const handlePrint = () => {
-    window.print();
-  };
 
   const renderTemplate = () => {
     const props = { data: resumeData, onUpdate, isPreview: true };
@@ -82,7 +80,7 @@ export default function ResumePreview({
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuItem onClick={onDownloadDoc}>Download DOC</DropdownMenuItem>
-                <DropdownMenuItem onClick={handlePrint}>Download PDF</DropdownMenuItem>
+                <DropdownMenuItem onClick={onDownloadPdf}>Download PDF</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

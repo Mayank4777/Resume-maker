@@ -28,9 +28,11 @@ export default function Home() {
     setIsDownloading(true);
     try {
       const clonedElement = previewElement.cloneNode(true) as HTMLElement;
+      // Remove any interactive elements that shouldn't be in the doc
       clonedElement.querySelectorAll('[data-editable-button]').forEach(el => el.remove());
-
-      const result = await generateDocx(clonedElement.innerHTML);
+      
+      const result = await generateDocx(clonedElement.outerHTML);
+      
       if (result.success && result.data) {
         const byteCharacters = atob(result.data);
         const byteNumbers = new Array(byteCharacters.length);
@@ -58,6 +60,10 @@ export default function Home() {
     } finally {
       setIsDownloading(false);
     }
+  };
+  
+  const handlePrint = () => {
+    window.print();
   };
 
   const handleGenerateResume = async () => {
@@ -148,6 +154,7 @@ export default function Home() {
               template={selectedTemplate}
               onTemplateChange={setSelectedTemplate}
               onDownloadDoc={handleDownloadDoc}
+              onDownloadPdf={handlePrint}
               onUpdate={handlePreviewUpdate}
               isDownloading={isDownloading}
             />
