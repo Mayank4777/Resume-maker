@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useFieldArray, FormProvider } from 'react-hook-form';
 import type { ResumeData } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,8 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     defaultValues: initialData,
   });
   const { register, control, watch } = formMethods;
+
+  const [openAccordionItems, setOpenAccordionItems] = useState(['item-1', 'item-2']);
 
   const {
     fields: experienceFields,
@@ -65,7 +67,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
   return (
     <FormProvider {...formMethods}>
       <form>
-        <Accordion type="multiple" defaultValue={['item-1', 'item-2']} className="w-full space-y-4">
+        <Accordion type="multiple" value={openAccordionItems} onValueChange={setOpenAccordionItems} className="w-full space-y-4">
           <AccordionItem value="item-1">
             <AccordionTrigger className="font-headline text-lg text-primary flex items-center gap-2"><User className="h-5 w-5"/> Personal Information</AccordionTrigger>
             <AccordionContent>
@@ -142,12 +144,12 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {skillFields.map((field, index) => (
                       <div key={field.id} className="flex items-center gap-2">
-                        <Input {...register(`skills.${index}` as const)} />
+                        <Input {...register(`skills.${index}.value` as const)} />
                         <Button variant="ghost" size="icon" onClick={() => removeSkill(index)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </div>
                     ))}
                   </div>
-                <Button variant="outline" onClick={() => appendSkill('')}><PlusCircle className="mr-2 h-4 w-4" /> Add Skill</Button>
+                <Button variant="outline" onClick={() => appendSkill({ id: crypto.randomUUID(), value: '' })}><PlusCircle className="mr-2 h-4 w-4" /> Add Skill</Button>
               </div>
             </AccordionContent>
           </AccordionItem>
