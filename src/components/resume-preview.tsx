@@ -65,7 +65,7 @@ export default function ResumePreview({
                 <SelectItem value="creative">Creative</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={onDownloadPdf} variant="outline">
+            <Button onClick={onDownloadPdf}>
               <Printer />
               Download PDF
             </Button>
