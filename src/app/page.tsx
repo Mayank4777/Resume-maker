@@ -8,9 +8,9 @@ import ResumePreview from '@/components/resume-preview';
 import Header from '@/components/header';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Edit } from 'lucide-react';
-import { enhanceWithAI, generateSummaryWithAI } from './actions';
+import { enhanceWithAI, generateSummaryWithAI, generateDocx } from './actions';
 import { saveAs } from 'file-saver';
-import htmlToDocx from 'html-to-docx';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
   const [resumeData, setResumeData] = useState<ResumeData>(initialResumeData);
@@ -18,24 +18,42 @@ export default function Home() {
   const [selectedTemplate, setSelectedTemplate] = useState<Template>('modern');
   const [view, setView] = useState<'form' | 'preview'>('form');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const { toast } = useToast();
 
   const handleDownloadDoc = async () => {
     const previewElement = document.getElementById('printable-area');
     if (!previewElement) return;
 
+    setIsDownloading(true);
     try {
-      const fileBuffer = await htmlToDocx(previewElement.innerHTML, undefined, {
-          orientation: 'portrait',
-          margins: {
-            top: 720, // 0.5 inch
-            right: 720,
-            bottom: 720,
-            left: 720,
-          },
-      });
-      saveAs(fileBuffer as Blob, `${(enhancedResumeData || resumeData).personalInfo.name}-resume.docx`);
+      const result = await generateDocx(previewElement.innerHTML);
+      if (result.success && result.data) {
+        const byteCharacters = atob(result.data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        
+        saveAs(blob, `${(enhancedResumeData || resumeData).personalInfo.name}-resume.docx`);
+      } else {
+        toast({
+          title: 'Download Failed',
+          description: result.error || 'Could not generate the document.',
+          variant: 'destructive',
+        });
+      }
     } catch (e) {
       console.error(e);
+       toast({
+          title: 'Download Failed',
+          description: 'An unexpected error occurred.',
+          variant: 'destructive',
+        });
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -129,6 +147,7 @@ export default function Home() {
               onTemplateChange={setSelectedTemplate}
               onDownload={handleDownloadDoc}
               onUpdate={handlePreviewUpdate}
+              isDownloading={isDownloading}
             />
           </div>
         )}

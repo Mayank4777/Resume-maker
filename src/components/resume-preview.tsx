@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { ResumeData, Template } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Eye } from 'lucide-react';
+import { Download, Eye, Loader2 } from 'lucide-react';
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
@@ -16,6 +16,7 @@ interface ResumePreviewProps {
   onTemplateChange: (template: Template) => void;
   onDownload: () => void;
   onUpdate: (data: ResumeData) => void;
+  isDownloading: boolean;
 }
 
 export default function ResumePreview({
@@ -24,6 +25,7 @@ export default function ResumePreview({
   onTemplateChange,
   onDownload,
   onUpdate,
+  isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
 
@@ -60,9 +62,9 @@ export default function ResumePreview({
                 <SelectItem value="creative">Creative</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={onDownload}>
-              <Download className="mr-2 h-4 w-4" />
-              Download DOC
+            <Button onClick={onDownload} disabled={isDownloading}>
+              {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
+              {isDownloading ? 'Downloading...' : 'Download DOC'}
             </Button>
           </div>
         </div>

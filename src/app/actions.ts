@@ -5,6 +5,7 @@ import { generateSummary } from '@/ai/flows/ai-summary-generation';
 import { generateStyle } from '@/ai/flows/ai-style-generation';
 import type { ResumeData } from '@/lib/types';
 import { z } from 'zod';
+import htmlToDocx from 'html-to-docx';
 
 const enhanceInputSchema = z.string().min(1, 'Text cannot be empty.');
 
@@ -69,5 +70,35 @@ export async function generateStyleWithAI(prompt: string): Promise<{
   } catch (error) {
     console.error('AI Style Generation Error:', error);
     return { success: false, error: 'An unexpected error occurred while generating the style.' };
+  }
+}
+
+export async function generateDocx(htmlContent: string): Promise<{
+  success: boolean;
+  data?: string; // base64 encoded docx
+  error?: string;
+}> {
+  try {
+    const fileBuffer = await htmlToDocx(htmlContent, undefined, {
+      orientation: 'portrait',
+      margins: {
+        top: 720,
+        right: 720,
+        bottom: 720,
+        left: 720,
+      },
+    });
+
+    if (fileBuffer instanceof Buffer) {
+        return { success: true, data: fileBuffer.toString('base64') };
+    }
+
+    // If html-to-docx returns a Blob or other type, handle it here if necessary
+    // For now, we assume it's primarily a Buffer on the server.
+    return { success: false, error: 'Generated file was not in the expected format.'}
+    
+  } catch (error) {
+    console.error('DOCX Generation Error:', error);
+    return { success: false, error: 'An unexpected error occurred while generating the document.' };
   }
 }
