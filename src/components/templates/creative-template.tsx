@@ -92,7 +92,7 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
         {personalInfo.summary && (
           <section className="mb-6">
             <h2 className="font-headline text-lg font-bold uppercase tracking-widest text-primary mb-2">About Me</h2>
-            <p className="text-gray-700 whitespace-pre-wrap"><EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true}/></p>
+            <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={personalInfo.summary} onSave={(v) => handleUpdate('personalInfo.summary', v)} isPreview={isPreview} isTextarea={true}/></div>
           </section>
         )}
 
@@ -126,7 +126,7 @@ export default function CreativeTemplate({ data, onUpdate, isPreview }: Template
                   <h3 className="text-base font-bold text-gray-800"><EditableField value={proj.name || 'Project Name'} onSave={(v) => handleUpdate(`projects.${index}.name`, v)} isPreview={isPreview}/></h3>
                   {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                 </div>
-                <p className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/></p>
+                <div className="text-gray-700 whitespace-pre-wrap"><EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/></div>
               </div>
             ))}
           </section>

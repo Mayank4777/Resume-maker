@@ -66,14 +66,14 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
         {personalInfo.summary && (
           <section className="mb-6">
             <h2 className="font-headline text-lg font-bold border-b-2 border-gray-200 pb-1 mb-2 text-gray-700">Summary</h2>
-            <p className="text-gray-700 whitespace-pre-wrap">
+            <div className="text-gray-700 whitespace-pre-wrap">
               <EditableField
                 value={personalInfo.summary}
                 onSave={(v) => handleUpdate('personalInfo.summary', v)}
                 isPreview={isPreview}
                 isTextarea={true}
               />
-            </p>
+            </div>
           </section>
         )}
 
@@ -136,9 +136,9 @@ export default function ModernTemplate({ data, onUpdate, isPreview }: TemplatePr
                   </h3>
                    {proj.url && <a href={`//${proj.url}`} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">(<EditableField value={proj.url} onSave={(v) => handleUpdate(`projects.${index}.url`, v)} isPreview={isPreview}/>)</a>}
                 </div>
-                 <p className="text-gray-700 whitespace-pre-wrap text-sm">
+                 <div className="text-gray-700 whitespace-pre-wrap text-sm">
                   <EditableField value={proj.description} onSave={(v) => handleUpdate(`projects.${index}.description`, v)} isPreview={isPreview} isTextarea={true}/>
-                </p>
+                </div>
               </div>
             ))}
           </section>
