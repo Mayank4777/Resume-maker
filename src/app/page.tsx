@@ -148,6 +148,10 @@ export default function Home() {
           }
         }
       }
+      
+      if (resumeData.personalInfo.photoUrl?.startsWith('data:image')) {
+        enhancedData.personalInfo.photoUrl = resumeData.personalInfo.photoUrl;
+      }
 
       setEnhancedResumeData(enhancedData);
       setView('preview');

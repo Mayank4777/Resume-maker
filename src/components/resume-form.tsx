@@ -14,7 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban } from 'lucide-react';
+import { PlusCircle, Trash2, User, Briefcase, GraduationCap, Lightbulb, FolderKanban, Upload } from 'lucide-react';
 import AiEnhanceButton from '@/components/ai-enhance-button';
 import { useToast } from '@/hooks/use-toast';
 
@@ -27,7 +27,7 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
   const formMethods = useForm<ResumeData>({
     defaultValues: initialData,
   });
-  const { register, control, watch } = formMethods;
+  const { register, control, watch, setValue } = formMethods;
 
   const { toast } = useToast();
   const [openAccordionItems, setOpenAccordionItems] = useState(['item-1']);
@@ -60,6 +60,17 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
     return () => subscription.unsubscribe();
   }, [watch, onUpdate]);
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setValue('personalInfo.photoUrl', reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <FormProvider {...formMethods}>
       <form onSubmit={(e) => e.preventDefault()}>
@@ -74,7 +85,16 @@ export default function ResumeForm({ initialData, onUpdate }: ResumeFormProps) {
                 <div><Label htmlFor="address">Address</Label><Input id="address" {...register('personalInfo.address')} /></div>
                 <div><Label htmlFor="linkedin">LinkedIn</Label><Input id="linkedin" {...register('personalInfo.linkedin')} /></div>
                 <div><Label htmlFor="website">Website</Label><Input id="website" {...register('personalInfo.website')} /></div>
-                <div className="sm:col-span-2"><Label htmlFor="photoUrl">Photo URL</Label><Input id="photoUrl" {...register('personalInfo.photoUrl')} /></div>
+                 <div className="sm:col-span-2">
+                  <Label htmlFor="photo">Photo</Label>
+                  <div className="flex items-center gap-4 mt-1">
+                    <Input id="photo-upload" type="file" className="hidden" onChange={handlePhotoUpload} accept="image/*" />
+                    <Button type="button" onClick={() => document.getElementById('photo-upload')?.click()}>
+                      <Upload className="mr-2 h-4 w-4"/> Upload Photo
+                    </Button>
+                     {watch('personalInfo.photoUrl') && <img src={watch('personalInfo.photoUrl')} alt="Preview" className="h-16 w-16 rounded-full object-cover"/>}
+                  </div>
+                </div>
                 <div className="sm:col-span-2 relative">
                   <div className="flex justify-between items-center mb-1">
                     <Label htmlFor="summary">Summary</Label>

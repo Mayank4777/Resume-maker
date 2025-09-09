@@ -6,7 +6,7 @@ export interface PersonalInfo {
   linkedin: string;
   website: string;
   summary: string;
-  photoUrl?: string;
+  photoUrl?: string | null;
 }
 
 export interface Education {
