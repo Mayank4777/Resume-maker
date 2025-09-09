@@ -4,7 +4,13 @@ import { useState } from 'react';
 import type { ResumeData, Template } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Download, Eye, Loader2 } from 'lucide-react';
+import { Download, Eye, Loader2, ChevronDown } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import ModernTemplate from '@/components/templates/modern-template';
 import ClassicTemplate from '@/components/templates/classic-template';
 import CreativeTemplate from '@/components/templates/creative-template';
@@ -28,6 +34,10 @@ export default function ResumePreview({
   isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
+
+  const handlePrint = () => {
+    window.print();
+  };
 
   const renderTemplate = () => {
     const props = { data: resumeData, onUpdate, isPreview: true };
@@ -62,10 +72,19 @@ export default function ResumePreview({
                 <SelectItem value="creative">Creative</SelectItem>
               </SelectContent>
             </Select>
-            <Button onClick={onDownloadDoc} disabled={isDownloading}>
-              {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
-              {isDownloading ? 'Downloading...' : 'Download DOC'}
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button disabled={isDownloading}>
+                  {isDownloading ? <Loader2 className="animate-spin" /> : <Download />}
+                  {isDownloading ? 'Downloading...' : 'Download'}
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={onDownloadDoc}>Download DOC</DropdownMenuItem>
+                <DropdownMenuItem onClick={handlePrint}>Download PDF</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
         <div id="printable-area" className="resume-preview">
