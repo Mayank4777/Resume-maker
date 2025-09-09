@@ -18,6 +18,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from './ui/input';
 import { runAssistantWithAI } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import StyleControls from './style-controls';
 
 
 interface AiAssistantProps {
@@ -68,7 +69,7 @@ function AiAssistant({ resumeData, onUpdate, onStyleChange }: AiAssistantProps) 
   };
 
   return (
-    <Card className="sticky top-24">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Bot /> AI Assistant</CardTitle>
         <CardDescription>Tell me what you want to change about your resume—content or style.</CardDescription>
@@ -113,6 +114,12 @@ export default function ResumePreview({
   isDownloading,
 }: ResumePreviewProps) {
   const [customCss, setCustomCss] = useState('');
+  const [dynamicStyles, setDynamicStyles] = useState({
+    backgroundColor: '#ffffff',
+    fontColor: '#000000',
+    fontSize: '12px',
+    textAlign: 'left' as 'left' | 'center' | 'right',
+  });
   
 
   const renderTemplate = () => {
@@ -127,6 +134,10 @@ export default function ResumePreview({
       default:
         return <ModernTemplate {...props} />;
     }
+  };
+
+  const handleStyleChange = (newStyles: Partial<typeof dynamicStyles>) => {
+    setDynamicStyles(prev => ({ ...prev, ...newStyles }));
   };
 
   return (
@@ -173,6 +184,12 @@ export default function ResumePreview({
             .resume-preview button {
               display: none;
             }
+            #resume-paper {
+              background-color: ${dynamicStyles.backgroundColor};
+              color: ${dynamicStyles.fontColor};
+              font-size: ${dynamicStyles.fontSize};
+              text-align: ${dynamicStyles.textAlign};
+            }
             ${customCss}
           `}</style>
           <div
@@ -190,6 +207,7 @@ export default function ResumePreview({
           onUpdate={onUpdate}
           onStyleChange={(css) => setCustomCss(prevCss => prevCss + '\\n' + css)}
         />
+        <StyleControls onStyleChange={handleStyleChange} />
       </div>
     </div>
   );
